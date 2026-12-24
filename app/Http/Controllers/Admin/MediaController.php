@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Media;
 use App\Models\Page;
 use App\Models\Post;
+use App\Support\ImageUpload;
 use App\Support\Like;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,17 +26,17 @@ class MediaController extends Controller
     {
         $request->validate([
             'files' => ['required', 'array'],
-            'files.*' => ['image', 'max:4096'],
+            'files.*' => ['image', 'max:'.ImageUpload::MAX_KB],
         ]);
 
         foreach ($request->file('files', []) as $file) {
-            $path = $file->store('media', 'public');
+            $path = ImageUpload::store($file, 'media');
 
             Media::create([
                 'path' => $path,
                 'original_name' => $file->getClientOriginalName(),
-                'mime_type' => $file->getMimeType(),
-                'size' => $file->getSize(),
+                'mime_type' => Storage::disk('public')->mimeType($path),
+                'size' => Storage::disk('public')->size($path),
                 'uploaded_by' => $request->user()->id,
             ]);
         }

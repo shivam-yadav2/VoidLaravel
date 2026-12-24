@@ -11,8 +11,8 @@
 
 @section('content')
   <section class="head"><div class="in">
-    <h1>Tell us about your shop</h1>
-    <p class="big">A senior team member reads every message. You hear back within one business day.</p>
+    <h1>{{ $copy->contact_title }}</h1>
+    <p class="big">{{ $copy->contact_text }}</p>
   </div></section>
 
   <section class="ask"><div class="in two">
@@ -46,11 +46,15 @@
           <input id="f-mail" name="email" type="email" value="{{ $value('email') }}" required maxlength="190" autocomplete="email" @error('email') aria-invalid="true" aria-describedby="e-mail" @enderror />
           @error('email')<span class="err" id="e-mail">{{ $message }}</span>@enderror
         </label>
+        <label for="f-tel">Phone or WhatsApp
+          <input id="f-tel" name="phone" type="tel" value="{{ $value('phone') }}" maxlength="30" autocomplete="tel" @error('phone') aria-invalid="true" aria-describedby="e-tel" @enderror />
+          @error('phone')<span class="err" id="e-tel">{{ $message }}</span>@enderror
+        </label>
         <label for="f-co">Business name
           <input id="f-co" name="company" value="{{ $value('company') }}" maxlength="150" autocomplete="organization" />
           @error('company')<span class="err">{{ $message }}</span>@enderror
         </label>
-        <label for="f-bud">Budget
+        <label for="f-bud" class="wide">Budget
           <select id="f-bud" name="budget">
             @foreach ($budgets as $option)
               <option @selected($value('budget') === $option)>{{ $option }}</option>
@@ -80,7 +84,7 @@
     </form>
 
     <aside class="card">
-      <h2>Or just call</h2>
+      <h2>{{ $copy->contact_aside_title }}</h2>
       <dl>
         @if ($site->has('contact_phone'))
           <div><dt>Phone and WhatsApp</dt><dd><a href="{{ $site->social_whatsapp ?: 'tel:'.$site->contact_phone_link }}">{{ $site->contact_phone }}</a></dd></div>

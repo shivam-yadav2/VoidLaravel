@@ -35,7 +35,7 @@
               <td><a href="{{ route('admin.feature-cards.edit', $card) }}" class="adm-link">{{ $card->title }}</a></td>
               <td class="adm-small">{{ \Illuminate\Support\Str::limit($card->description, 60) }}</td>
               <td>{{ $card->sort_order }}</td>
-              <td><span class="adm-badge adm-badge--{{ $card->is_active ? 'contacted' : 'archived' }}">{{ $card->is_active ? 'active' : 'hidden' }}</span></td>
+              <td><span class="adm-badge adm-badge--{{ $card->is_active ? 'published' : 'archived' }}">{{ $card->is_active ? 'active' : 'hidden' }}</span></td>
               <td class="adm-right"><a href="{{ route('admin.feature-cards.edit', $card) }}" class="adm-btn adm-btn--sm">Edit</a></td>
             </tr>
           @endforeach

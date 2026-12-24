@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Work;
 use App\Models\WorkMedia;
+use App\Support\ImageUpload;
 use App\Support\MediaPath;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,7 +16,7 @@ use Illuminate\View\View;
 
 class WorkController extends Controller
 {
-    public const IMAGE_KB = 4096;
+    public const IMAGE_KB = ImageUpload::MAX_KB;
 
     public const VIDEO_KB = 20480;
 
@@ -109,7 +110,9 @@ class WorkController extends Controller
         $paths = [];
         foreach (['poster_file' => 'poster', 'video_file' => 'video'] as $input => $column) {
             if ($request->hasFile($input)) {
-                $paths[$column] = $request->file($input)->store('work', 'public');
+                $paths[$column] = $input === 'video_file'
+                    ? $request->file($input)->store('work', 'public')
+                    : ImageUpload::store($request->file($input), 'work', 1600);
             }
         }
 
@@ -123,7 +126,7 @@ class WorkController extends Controller
         foreach ($request->file('new_images', []) as $file) {
             $work->media()->create([
                 'type' => WorkMedia::IMAGE,
-                'path' => $file->store('work', 'public'),
+                'path' => ImageUpload::store($file, 'work', 1600),
                 'sort_order' => $next++,
             ]);
         }
@@ -132,7 +135,7 @@ class WorkController extends Controller
             $work->media()->create([
                 'type' => WorkMedia::REEL,
                 'path' => $request->file('new_reel')->store('work', 'public'),
-                'poster' => $request->file('new_reel_poster')?->store('work', 'public'),
+                'poster' => $request->hasFile('new_reel_poster') ? ImageUpload::store($request->file('new_reel_poster'), 'work', 1080) : null,
                 'label' => $request->input('new_reel_label'),
                 'sort_order' => $next,
             ]);

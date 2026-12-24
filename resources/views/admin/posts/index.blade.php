@@ -48,7 +48,7 @@
               </td>
               <td>{{ $post->category?->name ?: '—' }}</td>
               <td>
-                <span class="adm-badge adm-badge--{{ $post->status === 'published' ? 'contacted' : 'archived' }}">{{ $post->status }}</span>
+                <span class="adm-badge adm-badge--{{ $post->status === 'published' ? 'published' : 'archived' }}">{{ $post->status }}</span>
                 @if ($post->status === 'published' && ! $post->isLive())
                   <span class="adm-badge adm-badge--new">scheduled</span>
                 @endif
@@ -56,9 +56,7 @@
               <td class="adm-muted adm-small">{{ $post->published_at?->displayTz()->format('d M Y') ?: '—' }}</td>
               <td class="adm-muted adm-small">{{ $post->views }}</td>
               <td class="adm-right">
-                @if ($post->isLive())
-                  <a href="{{ route('blog.show', $post) }}" target="_blank" rel="noopener" class="adm-btn adm-btn--sm">View</a>
-                @endif
+                <a href="{{ route('blog.show', $post) }}" target="_blank" rel="noopener" class="adm-btn adm-btn--sm">{{ $post->isLive() ? 'View' : 'Preview' }}</a>
                 <a href="{{ route('admin.posts.edit', $post) }}" class="adm-btn adm-btn--sm">Edit</a>
               </td>
             </tr>

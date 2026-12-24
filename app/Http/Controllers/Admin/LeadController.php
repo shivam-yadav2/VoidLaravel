@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Lead;
+use App\Models\LeadNote;
 use App\Support\Like;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -27,10 +28,12 @@ class LeadController extends Controller
             'q' => $request->query('q'),
             'counts' => [
                 'all' => Lead::count(),
-                'new' => Lead::where('status', Lead::STATUS_NEW)->count(),
-                'contacted' => Lead::where('status', Lead::STATUS_CONTACTED)->count(),
-                'archived' => Lead::where('status', Lead::STATUS_ARCHIVED)->count(),
+                'due' => Lead::callDue()->count(),
                 'unread' => Lead::whereNull('read_at')->count(),
+                ...array_map(
+                    fn (string $stage) => Lead::where('status', $stage)->count(),
+                    array_combine(array_keys(Lead::STAGES), array_keys(Lead::STAGES))
+                ),
             ],
         ]);
     }
@@ -54,17 +57,22 @@ class LeadController extends Controller
             // Windows-1252 and mangles "₹", "–" and any non-Latin name.
             fwrite($out, "\xEF\xBB\xBF");
 
-            fputcsv($out, ['Name', 'Email', 'Company', 'Looking for', 'Budget', 'Brief', 'Status', 'Received At (IST)']);
+            fputcsv($out, ['Name', 'Email', 'Phone', 'Company', 'Looking for', 'Budget', 'Brief', 'Stage', 'Next call', 'Notes', 'Came from', 'Page before the form', 'Received At (IST)']);
 
             foreach ($leads as $lead) {
                 fputcsv($out, array_map([self::class, 'csvSafe'], [
                     $lead->name,
                     $lead->email,
+                    $lead->phone,
                     $lead->company,
                     $lead->kind,
                     $lead->budget,
                     $lead->brief,
-                    $lead->status,
+                    $lead->stageName(),
+                    $lead->next_call_on?->toDateString(),
+                    $lead->notes()->where('is_event', false)->pluck('body')->implode("\n"),
+                    $lead->came_from,
+                    $lead->source_page,
                     $lead->created_at->displayTz()->format('Y-m-d H:i'),
                 ]));
             }
@@ -94,11 +102,13 @@ class LeadController extends Controller
         $term = trim((string) $request->query('q'));
 
         return Lead::query()
-            ->when(in_array($status, Lead::STATUSES, true), fn ($q) => $q->where('status', $status))
+            ->when(array_key_exists((string) $status, Lead::STAGES), fn ($q) => $q->where('status', $status))
+            ->when($status === 'due', fn ($q) => $q->callDue())
             ->when($term !== '', function ($q) use ($term) {
                 $q->where(function ($inner) use ($term) {
                     $inner->where('name', 'like', Like::contains($term))
                         ->orWhere('email', 'like', Like::contains($term))
+                        ->orWhere('phone', 'like', Like::contains($term))
                         ->orWhere('company', 'like', Like::contains($term));
                 });
             });
@@ -110,18 +120,51 @@ class LeadController extends Controller
             $lead->forceFill(['read_at' => now()])->save();
         }
 
-        return view('admin.leads.show', ['lead' => $lead]);
+        return view('admin.leads.show', ['lead' => $lead->load('notes.user', 'quotes')]);
     }
 
+    /** Each card on the lead's page saves only its own fields. */
     public function update(Request $request, Lead $lead): RedirectResponse
     {
-        $validated = $request->validate([
-            'status' => ['required', Rule::in(Lead::STATUSES)],
-        ]);
+        $data = $request->validate([
+            'status' => ['sometimes', 'required', Rule::in(array_keys(Lead::STAGES))],
+            'phone' => ['sometimes', 'nullable', 'string', 'max:30', 'regex:/^[0-9+()\-\s.]{8,}$/'],
+            'next_call_on' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
+        ], ['phone.regex' => 'Enter a phone number, e.g. 98765 43210.']);
 
-        $lead->update($validated);
+        $lead->fill($data);
 
-        return back()->with('admin_success', 'Lead marked as '.$validated['status'].'.');
+        if ($lead->isDirty('status')) {
+            $this->log($request, $lead, 'Moved to '.$lead->stageName());
+        }
+        if ($lead->isDirty('next_call_on')) {
+            $this->log($request, $lead, $lead->next_call_on ? 'Next call set for '.$lead->next_call_on->format('d M Y') : 'Next call cleared');
+        }
+
+        $lead->save();
+
+        return back()->with('admin_success', 'Lead saved.');
+    }
+
+    public function storeNote(Request $request, Lead $lead): RedirectResponse
+    {
+        $data = $request->validate(['body' => ['required', 'string', 'max:3000']]);
+
+        $lead->notes()->create([...$data, 'user_id' => $request->user()->id]);
+
+        return back()->with('admin_success', 'Note added.');
+    }
+
+    public function destroyNote(Lead $lead, LeadNote $note): RedirectResponse
+    {
+        $note->delete();
+
+        return back()->with('admin_success', 'Note deleted.');
+    }
+
+    private function log(Request $request, Lead $lead, string $body): void
+    {
+        $lead->notes()->create(['body' => $body, 'user_id' => $request->user()->id, 'is_event' => true]);
     }
 
     public function destroy(Lead $lead): RedirectResponse

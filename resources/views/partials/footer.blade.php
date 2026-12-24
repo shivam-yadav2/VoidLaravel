@@ -1,7 +1,7 @@
 <footer class="foot">
   <div class="in">
     <div class="cta">
-      <h2>The lane has room for one more</h2>
+      <h2>{{ $copy->footer_title }}</h2>
       <a class="btn y" href="{{ route('contact') }}">Start a project</a>
     </div>
     <div class="cols">
@@ -34,7 +34,7 @@
   </div>
   <p class="sign" aria-hidden="true">VOIDLAYER</p>
   <div class="in legal">
-    <span>&copy; {{ date('Y') }} {{ $site->site_name }}. Portfolio brands are samples.</span>
+    <span>&copy; {{ date('Y') }} {{ $site->site_name }}. {{ $copy->footer_note }}</span>
     @foreach ($footerPages as $footerPage)
       <a href="{{ route('page.show', $footerPage) }}">{{ $footerPage->title }}</a>
     @endforeach

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\Work;
+use App\Support\Draft;
 use Illuminate\View\View;
 
 class WorkController extends Controller
@@ -28,15 +29,15 @@ class WorkController extends Controller
 
     public function show(Work $work): View
     {
-        abort_unless($work->is_published, 404);
+        abort_unless(Draft::visible($work->is_published), 404);
 
         $work->load(['images', 'reels']);
         $all = Work::published()->ordered()->get();
-        $next = $all->get(($all->search(fn (Work $w) => $w->is($work)) + 1) % $all->count());
+        $next = $all->get(($all->search(fn (Work $w) => $w->is($work)) + 1) % max(1, $all->count()));
 
         return view('pages.work.show', [
             'work' => $work,
-            'next' => $next->is($work) ? null : $next,
+            'next' => $next?->is($work) ? null : $next,
             'seo' => [
                 'title' => $work->metaTitle(),
                 'description' => $work->metaDescription(),

@@ -20,9 +20,9 @@ from `/admin` without touching code.
   `public/build` is committed, so the server needs no Node
 - three.js, only on the home page. No other frontend library
 - MySQL/MariaDB via XAMPP: host `127.0.0.1`, port `3307`, database `dbvoid`
-- Admin UI: dark sidebar + light content area, dependency-free
-  (`admin.css`, `admin-forms.css`) — never touches the public site's CSS
-- Zero new composer dependencies added for any feature in this project,
+- Admin UI: the website's colours and lettering, own files (`admin.css`,
+  `admin-forms.css`), not built by Vite. Menu: `admin/partials/nav.blade.php`
+- `dompdf/dompdf` draws the quotation PDF. Everything else is hand-rolled,
   including 2FA (hand-rolled RFC 6238 TOTP — see `app/Support/Totp.php`)
 
 ## Structure
@@ -150,7 +150,29 @@ clean URLs. Mixing these up was a real bug caught during testing — see
 - **Lead**: contact form submissions. `budget` is validated against
   `Lead::BUDGETS` (allowlist), not free text. If reCAPTCHA is configured
   (see "Integrations"), `g-recaptcha-response` is also required and verified
-  server-side before a lead is created.
+  server-side before a lead is created. `status` is one of `Lead::STAGES`;
+  changing it, the phone or the call date logs a `LeadNote` with `is_event`.
+  Emails (`NewLeadReceived`, and `LeadThanks` to the sender when
+  `lead_auto_reply` is on, at most one a day per address) go out after the
+  response through `defer()`. `LeadThanks` never repeats what the visitor
+  typed, so the form can't be used to send someone else's words.
+- **Website text** (`App\Support\Copy`, `$copy` in every view): originals and
+  field list in `config/copy.php`, edits in `settings` under `copy_*`. Only
+  text that differs from the original is stored.
+- **Shutters** (`Lane::shutter($shop)`): originals in `config/lane.php`, edits as
+  JSON in `settings` under `shutter_{shop}`. Order is `works.sort_order`. The
+  still picture under the 3D always shows the original first shutter.
+- **Drafts**: a public `show` action guards with `Draft::visible($published)`,
+  never a bare `abort_unless`. The layout adds the bar and `noindex`.
+- **Quote**: `items` is JSON, totals are worked out in the model. The PDF is
+  `pdf/quote.blade.php` (Dompdf: tables, no flexbox) with fonts in
+  `resources/fonts/pdf`; they have ₹ but no Devanagari.
+- **Visits** (`App\Support\Visits`, `CountVisit` middleware on the public GET
+  routes): daily totals in `page_views`, one count per page per visit. The
+  session remembers the source and last page, which `ContactController` copies
+  to the lead.
+- **Pictures**: always store uploads through `App\Support\ImageUpload` (WebP,
+  shrunk, turned upright). GIFs and very large pictures are kept as they came.
 - **Post**: `status` (draft/published) + `published_at`. `scopePublished()` /
   `isLive()` require *both* published status *and* a `published_at` that has
   arrived, so scheduling a future post just works.
@@ -189,8 +211,7 @@ clean URLs. Mixing these up was a real bug caught during testing — see
 - **User**: `role` (`admin` | `editor`, see `User::ROLES`). Admins reach
   everything; editors are blocked (403, via `EnsureAdmin` middleware) from
   Settings, SEO, Users, and Redirects, and those links are hidden from their
-  sidebar entirely (`admin/layout.blade.php` checks `auth()->user()->isAdmin()`
-  before adding the `Site` nav group). `UserController` refuses to delete or
+  sidebar entirely (`admin/partials/nav.blade.php`). `UserController` refuses to delete or
   demote the *last* remaining admin — see `UserRolesTest`.
 
 ## SEO

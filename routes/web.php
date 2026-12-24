@@ -5,17 +5,21 @@ use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FaqController as AdminFaqController;
 use App\Http\Controllers\Admin\FeatureCardController;
+use App\Http\Controllers\Admin\LaneController;
 use App\Http\Controllers\Admin\LeadController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Admin\PostController as AdminPostController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\QuoteController as AdminQuoteController;
 use App\Http\Controllers\Admin\RedirectController;
+use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SeoController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\StatController;
 use App\Http\Controllers\Admin\TechBadgeController;
 use App\Http\Controllers\Admin\TestimonialController;
+use App\Http\Controllers\Admin\TextController;
 use App\Http\Controllers\Admin\TwoFactorController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\WorkController as AdminWorkController;
@@ -23,9 +27,11 @@ use App\Http\Controllers\BlogController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\QuoteController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\WorkController;
+use App\Http\Middleware\CountVisit;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -34,24 +40,29 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-Route::get('/', [SiteController::class, 'home'])->name('home');
-Route::get('/services', [SiteController::class, 'services'])->name('services');
-Route::get('/about', [SiteController::class, 'about'])->name('about');
-Route::get('/contact', [SiteController::class, 'contact'])->name('contact');
+Route::middleware(CountVisit::class)->group(function () {
+    Route::get('/', [SiteController::class, 'home'])->name('home');
+    Route::get('/services', [SiteController::class, 'services'])->name('services');
+    Route::get('/about', [SiteController::class, 'about'])->name('about');
+    Route::get('/contact', [SiteController::class, 'contact'])->name('contact');
+
+    Route::get('/work', [WorkController::class, 'index'])->name('work.index');
+    Route::get('/work/{work:slug}', [WorkController::class, 'show'])->name('work.show');
+
+    Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+    Route::get('/products/{product:slug}', [ProductController::class, 'show'])->name('products.show');
+
+    Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
+    Route::get('/blog/category/{category:slug}', [BlogController::class, 'category'])->name('blog.category');
+    Route::get('/blog/{post:slug}', [BlogController::class, 'show'])->name('blog.show');
+});
 
 Route::post('/contact', [ContactController::class, 'store'])
     ->middleware('throttle:8,1')
     ->name('contact.store');
 
-Route::get('/work', [WorkController::class, 'index'])->name('work.index');
-Route::get('/work/{work:slug}', [WorkController::class, 'show'])->name('work.show');
-
-Route::get('/products', [ProductController::class, 'index'])->name('products.index');
-Route::get('/products/{product:slug}', [ProductController::class, 'show'])->name('products.show');
-
-Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
-Route::get('/blog/category/{category:slug}', [BlogController::class, 'category'])->name('blog.category');
-Route::get('/blog/{post:slug}', [BlogController::class, 'show'])->name('blog.show');
+// A quotation as the client sees it, opened from the link we send.
+Route::get('/quote/{token}', [QuoteController::class, 'show'])->middleware('throttle:30,1')->name('quote.show');
 
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
@@ -88,6 +99,20 @@ Route::prefix('admin')->group(function () {
         Route::get('/leads/{lead}', [LeadController::class, 'show'])->name('admin.leads.show');
         Route::patch('/leads/{lead}', [LeadController::class, 'update'])->name('admin.leads.update');
         Route::delete('/leads/{lead}', [LeadController::class, 'destroy'])->name('admin.leads.destroy');
+        Route::post('/leads/{lead}/notes', [LeadController::class, 'storeNote'])->name('admin.leads.notes.store');
+        Route::delete('/leads/{lead}/notes/{note}', [LeadController::class, 'destroyNote'])->scopeBindings()->name('admin.leads.notes.destroy');
+
+        // Quotations
+        Route::get('/quotes', [AdminQuoteController::class, 'index'])->name('admin.quotes.index');
+        Route::get('/quotes/create', [AdminQuoteController::class, 'create'])->name('admin.quotes.create');
+        Route::post('/quotes', [AdminQuoteController::class, 'store'])->name('admin.quotes.store');
+        Route::get('/quotes/{quote}/edit', [AdminQuoteController::class, 'edit'])->name('admin.quotes.edit');
+        Route::put('/quotes/{quote}', [AdminQuoteController::class, 'update'])->name('admin.quotes.update');
+        Route::patch('/quotes/{quote}/status', [AdminQuoteController::class, 'status'])->name('admin.quotes.status');
+        Route::get('/quotes/{quote}/pdf', [AdminQuoteController::class, 'pdf'])->name('admin.quotes.pdf');
+        Route::delete('/quotes/{quote}', [AdminQuoteController::class, 'destroy'])->name('admin.quotes.destroy');
+
+        Route::get('/report', ReportController::class)->name('admin.report');
 
         // Blog
         Route::get('/posts', [AdminPostController::class, 'index'])->name('admin.posts.index');
@@ -106,6 +131,8 @@ Route::prefix('admin')->group(function () {
         Route::get('/work', [AdminWorkController::class, 'index'])->name('admin.work.index');
         Route::get('/work/create', [AdminWorkController::class, 'create'])->name('admin.work.create');
         Route::post('/work', [AdminWorkController::class, 'store'])->name('admin.work.store');
+        Route::get('/work/lane', [LaneController::class, 'edit'])->name('admin.work.lane');
+        Route::put('/work/lane', [LaneController::class, 'update'])->name('admin.work.lane.update');
         Route::get('/work/{work:id}/edit', [AdminWorkController::class, 'edit'])->name('admin.work.edit');
         Route::put('/work/{work:id}', [AdminWorkController::class, 'update'])->name('admin.work.update');
         Route::delete('/work/{work:id}', [AdminWorkController::class, 'destroy'])->name('admin.work.destroy');
@@ -125,6 +152,10 @@ Route::prefix('admin')->group(function () {
         Route::get('/pages/{page:id}/edit', [AdminPageController::class, 'edit'])->name('admin.pages.edit');
         Route::put('/pages/{page:id}', [AdminPageController::class, 'update'])->name('admin.pages.update');
         Route::delete('/pages/{page:id}', [AdminPageController::class, 'destroy'])->name('admin.pages.destroy');
+
+        // Words on the fixed pages
+        Route::get('/text/{tab?}', [TextController::class, 'edit'])->name('admin.text.edit');
+        Route::put('/text/{tab}', [TextController::class, 'update'])->name('admin.text.update');
 
         // Homepage / marketing content blocks
         Route::get('/testimonials', [TestimonialController::class, 'index'])->name('admin.testimonials.index');
@@ -177,6 +208,7 @@ Route::prefix('admin')->group(function () {
         Route::middleware('admin.only')->group(function () {
             Route::get('/settings', [SettingController::class, 'edit'])->name('admin.settings.edit');
             Route::put('/settings', [SettingController::class, 'update'])->name('admin.settings.update');
+            Route::post('/settings/test-mail', [SettingController::class, 'testMail'])->middleware('throttle:5,1')->name('admin.settings.test-mail');
 
             Route::get('/seo', [SeoController::class, 'index'])->name('admin.seo.index');
             Route::get('/seo/{key}', [SeoController::class, 'edit'])->name('admin.seo.edit');

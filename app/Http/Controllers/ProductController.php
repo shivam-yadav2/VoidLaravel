@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Support\Draft;
 use Illuminate\View\View;
 
 class ProductController extends Controller
@@ -30,7 +31,7 @@ class ProductController extends Controller
      */
     public function show(Product $product): View
     {
-        abort_unless($product->is_published, 404);
+        abort_unless(Draft::visible($product->is_published), 404);
 
         $product->load('images');
 

@@ -36,7 +36,7 @@
               </td>
               <td class="adm-small">{{ \Illuminate\Support\Str::limit($t->quote, 70) }}</td>
               <td>{{ str_repeat('★', $t->rating) }}{{ str_repeat('☆', 5 - $t->rating) }}</td>
-              <td><span class="adm-badge adm-badge--{{ $t->is_active ? 'contacted' : 'archived' }}">{{ $t->is_active ? 'active' : 'hidden' }}</span></td>
+              <td><span class="adm-badge adm-badge--{{ $t->is_active ? 'published' : 'archived' }}">{{ $t->is_active ? 'active' : 'hidden' }}</span></td>
               <td class="adm-right"><a href="{{ route('admin.testimonials.edit', $t) }}" class="adm-btn adm-btn--sm">Edit</a></td>
             </tr>
           @endforeach

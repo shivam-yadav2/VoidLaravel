@@ -42,7 +42,7 @@
               </td>
               <td>{{ $product->category ?: '—' }}</td>
               <td>
-                <span class="adm-badge adm-badge--{{ $product->is_published ? 'contacted' : 'archived' }}">{{ $product->is_published ? 'published' : 'draft' }}</span>
+                <span class="adm-badge adm-badge--{{ $product->is_published ? 'published' : 'archived' }}">{{ $product->is_published ? 'published' : 'draft' }}</span>
                 <span class="adm-badge adm-badge--new">{{ strtolower($product->statusLabel()) }}</span>
                 @if ($product->is_featured)
                   <span class="adm-badge adm-badge--new">featured</span>
@@ -53,9 +53,7 @@
               </td>
               <td class="adm-muted adm-small">{{ $product->sort_order }}</td>
               <td class="adm-right">
-                @if ($product->is_published)
-                  <a href="{{ route('products.show', $product) }}" target="_blank" rel="noopener" class="adm-btn adm-btn--sm">View</a>
-                @endif
+                <a href="{{ route('products.show', $product) }}" target="_blank" rel="noopener" class="adm-btn adm-btn--sm">{{ $product->is_published ? 'View' : 'Preview' }}</a>
                 <a href="{{ route('admin.products.edit', $product) }}" class="adm-btn adm-btn--sm">Edit</a>
               </td>
             </tr>

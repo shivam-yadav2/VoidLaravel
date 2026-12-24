@@ -2,8 +2,8 @@
 
 @section('content')
   <section class="head"><div class="in">
-    <h1>The work</h1>
-    <p class="big">{{ $intro }}</p>
+    <h1>{{ $copy->work_title }}</h1>
+    <p class="big">{{ $copy->work_text ?: $intro }}</p>
   </div></section>
 
   <section class="wall" aria-label="Projects">

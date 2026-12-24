@@ -2,8 +2,8 @@
 
 @section('content')
   <section class="head"><div class="in">
-    <h1>{{ $activeCategory?->name ?? 'Journal' }}</h1>
-    <p class="big">{{ $activeCategory?->description ?: 'Plain guides to running a business on better software.' }}</p>
+    <h1>{{ $activeCategory?->name ?? $copy->journal_title }}</h1>
+    <p class="big">{{ $activeCategory?->description ?: $copy->journal_text }}</p>
   </div></section>
 
   <section class="posts"><div class="in">

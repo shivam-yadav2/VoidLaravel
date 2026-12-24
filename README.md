@@ -68,10 +68,21 @@ re-run `AdminUserSeeder`.
 
 From `/admin` you can manage:
 
-- **Leads** — contact form submissions: search, status filters, unread
-  markers, detail view, delete, CSV export.
+- **Leads** — contact form submissions with a stage (new, contacted, quote
+  sent, won, lost, archived), notes, a next call date and WhatsApp, call and
+  email buttons. Search, CSV export, and a "Call today" list on the dashboard.
+- **Quotations** — items, discount, GST and terms become a PDF. The client gets
+  a private link (`/quote/{token}`) by WhatsApp or email, and you see when it
+  was opened. Sending or accepting one moves its lead along.
+- **Report** — visits a day, most viewed projects, where visits and leads come
+  from. Daily totals only; staff and bots are left out.
+- **Website text** — the words on the fixed pages (headline, six layers, the
+  steps, About, SolarOS). An emptied field goes back to its original text.
 - **Work** — the portfolio: the shops on the home page lane and the pages at
-  `/work`. Text, colours, lettering, order, live link, screens, reels.
+  `/work`. Text, colours, lettering, live link, screens, reels. The "Lane order
+  and shutters" tab sets the order by dragging, and what each shutter says.
+- **Drafts** — "Preview draft" on posts, projects, products and pages opens the
+  real page for signed-in staff only.
 - **Blog** — posts with a featured image, category, draft/published status,
   scheduled publishing, reading time, and per-post SEO fields.
 - **Categories** — deleting one keeps its posts; they just become
@@ -83,6 +94,7 @@ From `/admin` you can manage:
   homepage, About, and Services content blocks that used to be hardcoded
   (including fake placeholder testimonial names) are now fully admin-managed.
 - **Media library** — standalone image uploads; copy a URL to use anywhere.
+  Pictures uploaded anywhere in the admin are shrunk and saved as WebP.
 - **Team** *(admin only)* — add/edit/remove accounts, each `admin` or
   `editor`. Editors can't reach Settings, SEO, Team, or Redirects. The last
   remaining admin can't be demoted or deleted.
@@ -92,7 +104,8 @@ From `/admin` you can manage:
 - **SEO** *(admin only)* — per-page meta title/description/social
   image/noindex for the fixed pages. Blog posts and content pages carry
   their own meta fields on their own edit screens.
-- **Settings** *(admin only)* — contact details, social links, footer copy,
+- **Settings** *(admin only)* — contact details, social links, footer copy, lead
+  emails (where alerts go, the automatic reply, a test button),
   and Integrations (Google Analytics, Meta Pixel, reCAPTCHA v2, custom
   head/body code) — all optional, off until filled in.
 - **Redirects** *(admin only)* — 301/302 redirects for old URLs, with a hit

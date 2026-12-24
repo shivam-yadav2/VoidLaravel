@@ -5,7 +5,7 @@
 @section('content')
   <div class="adm-login">
     <div class="adm-login__card">
-      <img src="{{ asset('assets/img/void_logo.png') }}" alt="{{ $site->site_name }}" class="adm-login__logo" />
+      <img src="{{ asset('site/img/mark.svg') }}" alt="{{ $site->site_name }}" class="adm-login__logo" />
       <h1>Two-factor verification</h1>
       <p class="adm-login__sub">Enter the 6-digit code from your authenticator app, or one of your recovery codes.</p>
 

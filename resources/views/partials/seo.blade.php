@@ -26,6 +26,8 @@
   // Anything an admin filled in at /admin/seo outranks the controller default.
   $seo = array_merge($seo, \App\Models\SeoMeta::overridesFor($seo['key']));
 
+  $seo['noindex'] = $seo['noindex'] || \App\Support\Draft::previewing();
+
   $siteName = $site->site_name;
   $metaTitle = $seo['title'] ? $seo['title'].' | '.$siteName : $siteName.' — '.$site->site_tagline;
   $metaDescription = str(strip_tags($seo['description'] ?: $site->site_description))->squish()->limit(160)->toString();

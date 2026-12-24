@@ -13,7 +13,7 @@
       @endif
     </div>
     @if ($page->exists)
-      <a href="{{ route('page.show', $page) }}" target="_blank" rel="noopener" class="adm-btn">View page &nearr;</a>
+      <a href="{{ route('page.show', $page) }}" target="_blank" rel="noopener" class="adm-btn">{{ $page->is_published ? 'View page' : 'Preview draft' }} &nearr;</a>
     @endif
   </div>
 

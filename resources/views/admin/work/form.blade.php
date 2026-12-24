@@ -17,8 +17,8 @@
       <h1>{{ $work->exists ? 'Edit project' : 'New project' }}</h1>
       @if ($work->exists)<p class="adm-muted">/work/{{ $work->slug }}</p>@endif
     </div>
-    @if ($work->exists && $work->is_published)
-      <a href="{{ route('work.show', $work) }}" target="_blank" rel="noopener" class="adm-btn">View project &nearr;</a>
+    @if ($work->exists)
+      <a href="{{ route('work.show', $work) }}" target="_blank" rel="noopener" class="adm-btn">{{ $work->is_published ? 'View project' : 'Preview draft' }} &nearr;</a>
     @endif
   </div>
 
@@ -129,11 +129,8 @@
             <span>Sample brand (our own concept)</span>
           </label>
           <span class="adm-help">Leave this off for a real client. When it is on, the page says the brand is a sample.</span>
-          <div class="adm-field">
-            <label for="sort_order">Order</label>
-            <input id="sort_order" name="sort_order" type="number" min="0" value="{{ old('sort_order', $work->sort_order ?? 0) }}" />
-            <span class="adm-help">Lower numbers come first on the lane and on the work page.</span>
-          </div>
+          <input type="hidden" name="sort_order" value="{{ old('sort_order', $work->sort_order ?? 0) }}" />
+          <p class="adm-help">Order and shutter: <a href="{{ route('admin.work.lane') }}" class="adm-link">the lane</a>.</p>
           <button type="submit" class="adm-btn adm-btn--primary adm-btn--block">{{ $work->exists ? 'Save project' : 'Create project' }}</button>
         </div>
 
@@ -156,11 +153,11 @@
           <div class="adm-grid-2">
             <div class="adm-field">
               <label for="color">Background</label>
-              <input id="color" name="color" type="color" style="height: 44px; padding: 4px" value="{{ old('color', $work->color) }}" />
+              <input id="color" name="color" type="color" value="{{ old('color', $work->color) }}" />
             </div>
             <div class="adm-field">
               <label for="ink">Text on it</label>
-              <input id="ink" name="ink" type="color" style="height: 44px; padding: 4px" value="{{ old('ink', $work->ink) }}" />
+              <input id="ink" name="ink" type="color" value="{{ old('ink', $work->ink) }}" />
             </div>
           </div>
           <div class="adm-field">

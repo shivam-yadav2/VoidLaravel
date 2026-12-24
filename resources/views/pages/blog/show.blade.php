@@ -9,7 +9,8 @@
       </nav>
       <h1 class="long">{{ $post->title }}</h1>
       <p class="by">
-        <time datetime="{{ $post->published_at->displayTz()->toDateString() }}">{{ $post->published_at->displayTz()->format('d F Y') }}</time>,
+        @php $published = ($post->published_at ?? now())->displayTz(); @endphp
+        <time datetime="{{ $published->toDateString() }}">{{ $published->format('d F Y') }}</time>,
         {{ $post->readingMinutes() }} minute read{{ $post->author ? ', by '.$post->author->name : '' }}
       </p>
     </div></section>

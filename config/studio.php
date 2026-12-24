@@ -1,9 +1,9 @@
 <?php
 
 /*
-| Fixed copy of the public site: the six service layers, how a project
-| runs, and the SolarOS page. Everything else (portfolio, products, blog,
-| FAQ, values, tech list, contact details) is edited in the admin.
+| Lists drawn by the design: the six service layers with their pictures and
+| colours, the stages of a project, the two ways to work and the SolarOS
+| steps. The words here are the originals; edits made at /admin/text win.
 */
 
 return [
@@ -136,16 +136,6 @@ return [
                 'points' => ['Customer portal', 'Warranty', 'Tickets', 'Referrals'],
                 'color' => '#ffa51a',
             ],
-        ],
-        'modules' => [
-            'Lead-to-project CRM',
-            'Solar project execution',
-            'Payments and expenses',
-            'Profit by customer',
-            'Customer portal, web and Android',
-            'Roles, permissions and audit trail',
-            'Team, attendance and payroll',
-            'After-sales service',
         ],
     ],
 ];

@@ -15,7 +15,7 @@
     @method('PUT')
 
     @foreach ($groups as $groupKey => $group)
-      <div class="adm-card">
+      <div class="adm-card" id="{{ $groupKey }}">
         <h2 class="adm-label">{{ $group['label'] }}</h2>
 
         <div class="adm-grid-2">
@@ -24,7 +24,10 @@
               <label for="s-{{ $key }}">{{ $field['label'] }}</label>
 
               @if ($field['type'] === 'textarea')
-                <textarea id="s-{{ $key }}" name="{{ $key }}" rows="3">{{ old($key, $site->get($key)) }}</textarea>
+                <textarea id="s-{{ $key }}" name="{{ $key }}" rows="{{ min(12, max(3, substr_count((string) $site->get($key), "\n") + 2)) }}">{{ old($key, $site->get($key)) }}</textarea>
+              @elseif ($field['type'] === 'toggle')
+                <input type="hidden" name="{{ $key }}" value="0" />
+                <div class="adm-check"><input id="s-{{ $key }}" type="checkbox" name="{{ $key }}" value="1" @checked(old($key, $site->get($key))) /> <span>On</span></div>
               @else
                 <input
                   id="s-{{ $key }}"
@@ -41,9 +44,17 @@
             </div>
           @endforeach
         </div>
+        @if ($groupKey === 'emails')
+          @if (in_array($mailer, ['log', 'array'], true))
+            <p class="adm-help adm-due">Emails are not being sent yet: this server has no mail account. Add the MAIL_* lines to .env, see DEPLOYMENT.md.</p>
+          @endif
+          <button type="submit" form="test-mail" class="adm-btn">Send a test email</button>
+          <span class="adm-help">Save first if you changed the address.</span>
+        @endif
       </div>
     @endforeach
 
-    <button type="submit" class="adm-btn adm-btn--primary">Save settings</button>
+    <div class="adm-save"><button type="submit" class="adm-btn adm-btn--primary">Save settings</button></div>
   </form>
+  <form method="POST" action="{{ route('admin.settings.test-mail') }}" id="test-mail">@csrf</form>
 @endsection

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\ProductImage;
+use App\Support\ImageUpload;
 use App\Support\Like;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,7 +16,7 @@ use Illuminate\View\View;
 
 class ProductController extends Controller
 {
-    public const IMAGE_KB = 4096;
+    public const IMAGE_KB = ImageUpload::MAX_KB;
     public const VIDEO_KB = 51200;
     public const MAX_GALLERY = 12;
 
@@ -112,7 +113,11 @@ class ProductController extends Controller
         $paths = [];
         foreach (['logo' => 'logo', 'cover_image' => 'cover_image', 'video_file' => 'video_path'] as $input => $column) {
             if ($request->hasFile($input)) {
-                $paths[$column] = $request->file($input)->store('products', 'public');
+                $paths[$column] = match ($input) {
+                    'video_file' => $request->file($input)->store('products', 'public'),
+                    'logo' => ImageUpload::store($request->file($input), 'products', 512),
+                    default => ImageUpload::store($request->file($input), 'products'),
+                };
             }
         }
 
@@ -125,7 +130,7 @@ class ProductController extends Controller
         foreach ($request->file('gallery', []) as $file) {
             ProductImage::create([
                 'product_id' => $product->id,
-                'path' => $file->store('products/gallery', 'public'),
+                'path' => ImageUpload::store($file, 'products/gallery'),
                 'sort_order' => $next++,
             ]);
         }

@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Setting;
 use App\Models\Work;
 use Illuminate\Support\Collection;
 
@@ -33,15 +34,12 @@ class Lane
 
     private static function shop(Work $work): array
     {
-        $model = config("lane.shops.{$work->shop}");
-
         return [
             'shop' => $work->shop,
             'name' => $work->name,
             'color' => $work->color,
             'ink' => $work->ink,
-            'paint' => $model['paint'],
-            'sh' => $model['sh'],
+            ...self::shutter($work->shop),
             'poster' => $work->posterUrl(),
             'video' => $work->videoUrl('medium'),
             'videoSmall' => $work->videoUrl('small'),
@@ -55,6 +53,7 @@ class Lane
 
         return [
             ...$shop,
+            ...self::shutter($key),
             'color' => $color,
             'ink' => $ink,
             'poster' => MediaPath::url($shop['poster'] ?? null),
@@ -62,6 +61,25 @@ class Lane
             'videoSmall' => MediaPath::video($shop['video'] ?? null, 'small'),
             'url' => null,
         ];
+    }
+
+    /** @return array<string, array> each shop's own words and colours, before any edit */
+    public static function shutters(): array
+    {
+        return ['void' => config('lane.void'), ...config('lane.shops'), 'empty' => config('lane.empty')];
+    }
+
+    /**
+     * What is painted on a shop's shutter: the words, then the shutter and
+     * lettering colours. Edited at Admin → Work → The lane.
+     *
+     * @return array{paint: list<string>, sh: array{0: string, 1: string}}
+     */
+    public static function shutter(string $shop): array
+    {
+        $edited = json_decode((string) Setting::get("shutter_{$shop}"), true) ?: [];
+
+        return [...array_intersect_key(self::shutters()[$shop], ['paint' => 1, 'sh' => 1]), ...$edited];
     }
 
     /** Morning at the first shop, night at the last, however many are between. */

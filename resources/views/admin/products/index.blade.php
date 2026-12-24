@@ -53,9 +53,7 @@
               </td>
               <td class="adm-muted adm-small">{{ $product->sort_order }}</td>
               <td class="adm-right">
-                @if ($product->is_published)
-                  <a href="{{ route('products.show', $product) }}" target="_blank" rel="noopener" class="adm-btn adm-btn--sm">View</a>
-                @endif
+                <a href="{{ route('products.show', $product) }}" target="_blank" rel="noopener" class="adm-btn adm-btn--sm">{{ $product->is_published ? 'View' : 'Preview' }}</a>
                 <a href="{{ route('admin.products.edit', $product) }}" class="adm-btn adm-btn--sm">Edit</a>
               </td>
             </tr>

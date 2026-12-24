@@ -31,6 +31,10 @@
 
     @include('partials.footer')
 
+    @if (\App\Support\Draft::previewing())
+      <p class="draft-bar" role="status">Draft preview. Visitors can't open this page yet.</p>
+    @endif
+
     @stack('scripts')
 
     @include('partials.tracking-body')

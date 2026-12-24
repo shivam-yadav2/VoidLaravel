@@ -12,7 +12,7 @@ content rows off.
 ```bash
 git pull
 composer install --no-dev --optimize-autoloader
-php artisan migrate --force          # works, lead follow-up, old theme copy switched off
+php artisan migrate --force          # works, leads, quotations, visit counts, old theme copy off
 php artisan db:seed --class=WorkSeeder --force
 php artisan optimize:clear && php artisan config:cache && php artisan route:cache && php artisan view:cache
 ```

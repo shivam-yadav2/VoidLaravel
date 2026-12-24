@@ -6,12 +6,14 @@
   <div class="adm-page-head">
     <div>
       <h1>Work</h1>
-      <p class="adm-muted">{{ $works->count() }} total · {{ $works->where('is_published', true)->count() }} published — shown on the homepage lane and at <a href="{{ route('work.index') }}" target="_blank" rel="noopener" class="adm-link">/work</a></p>
+      <p class="adm-muted">{{ $works->count() }} total · {{ $works->where('is_published', true)->count() }} published. Shown on the homepage lane and at <a href="{{ route('work.index') }}" target="_blank" rel="noopener" class="adm-link">/work</a></p>
     </div>
     <div class="adm-head-actions">
       <a href="{{ route('admin.work.create') }}" class="adm-btn adm-btn--primary">New project</a>
     </div>
   </div>
+
+  @include('admin.work.tabs')
 
   @if ($works->isEmpty())
     <div class="adm-empty">
@@ -22,7 +24,7 @@
     <div class="adm-table-wrap">
       <table class="adm-table">
         <thead>
-          <tr><th></th><th>Project</th><th>Trade</th><th>Status</th><th>3D shop</th><th>Media</th><th>Order</th><th></th></tr>
+          <tr><th></th><th>Project</th><th>Trade</th><th>Status</th><th>3D shop</th><th>Media</th><th></th></tr>
         </thead>
         <tbody>
           @foreach ($works as $work)
@@ -43,11 +45,8 @@
               </td>
               <td class="adm-muted adm-small">{{ $work->shop ? config("lane.shops.{$work->shop}.sign") : 'none' }}</td>
               <td class="adm-muted adm-small">{{ $work->images_count }} {{ Str::plural('image', $work->images_count) }}, {{ $work->reels_count }} {{ Str::plural('reel', $work->reels_count) }}</td>
-              <td class="adm-muted adm-small">{{ $work->sort_order }}</td>
               <td class="adm-right">
-                @if ($work->is_published)
-                  <a href="{{ route('work.show', $work) }}" target="_blank" rel="noopener" class="adm-btn adm-btn--sm">View</a>
-                @endif
+                <a href="{{ route('work.show', $work) }}" target="_blank" rel="noopener" class="adm-btn adm-btn--sm">{{ $work->is_published ? 'View' : 'Preview' }}</a>
                 <a href="{{ route('admin.work.edit', $work) }}" class="adm-btn adm-btn--sm">Edit</a>
               </td>
             </tr>

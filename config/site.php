@@ -54,6 +54,15 @@ return [
         'lead_auto_reply_subject' => 'We have your message',
         'lead_auto_reply_text' => "Hello,\n\nThank you for writing to Voidlayer. Your message has reached us, and a senior team member will reply within one business day.\n\nIf it is urgent, call or WhatsApp us on +91 94157 29564.\n\nVoidlayer, Lucknow\nhttps://voidlayer.in",
 
+        // Quotations
+        'quote_prefix' => 'VL',
+        'quote_business_name' => '',
+        'quote_address' => '',
+        'quote_gstin' => '',
+        'quote_gst_rate' => '0',
+        'quote_payment' => '',
+        'quote_terms' => "50% to start, the rest before launch.\nTwo rounds of changes are included.\nDomain, hosting and paid services are billed at cost.",
+
         // "Page not found" (404) page
         'not_found_title' => 'Page not found',
         'not_found_message' => 'The page you were looking for doesn’t exist or has moved. Try one of these instead.',
@@ -105,6 +114,18 @@ return [
                 'lead_auto_reply' => ['label' => 'Automatic reply', 'type' => 'toggle', 'help' => 'Sends the text below to everyone who fills in the form, at most once a day per address.'],
                 'lead_auto_reply_subject' => ['label' => 'Reply subject', 'type' => 'text'],
                 'lead_auto_reply_text' => ['label' => 'Reply text', 'type' => 'textarea'],
+            ],
+        ],
+        'quotes' => [
+            'label' => 'Quotations',
+            'fields' => [
+                'quote_business_name' => ['label' => 'Business name on the PDF', 'type' => 'text', 'help' => 'Your registered name. Blank uses the site name.'],
+                'quote_gstin' => ['label' => 'Your GSTIN', 'type' => 'text', 'help' => 'Printed only when filled in.'],
+                'quote_address' => ['label' => 'Billing address', 'type' => 'textarea', 'help' => 'Blank uses the address above.'],
+                'quote_payment' => ['label' => 'How to pay', 'type' => 'textarea', 'help' => 'Bank account or UPI ID, printed under the total.'],
+                'quote_terms' => ['label' => 'Usual terms', 'type' => 'textarea', 'help' => 'One per line. Every new quotation starts with these, and you can change them on each one.'],
+                'quote_prefix' => ['label' => 'Number starts with', 'type' => 'text', 'help' => 'VL gives VL-2026-001, VL-2026-002 and so on.'],
+                'quote_gst_rate' => ['label' => 'Usual GST %', 'type' => 'text', 'help' => '0 or 18.'],
             ],
         ],
         'social' => [

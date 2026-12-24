@@ -12,8 +12,8 @@
         <p class="adm-muted">/blog/{{ $post->slug }} · {{ $post->views }} views</p>
       @endif
     </div>
-    @if ($post->exists && $post->isLive())
-      <a href="{{ route('blog.show', $post) }}" target="_blank" rel="noopener" class="adm-btn">View post &nearr;</a>
+    @if ($post->exists)
+      <a href="{{ route('blog.show', $post) }}" target="_blank" rel="noopener" class="adm-btn">{{ $post->isLive() ? 'View post' : 'Preview draft' }} &nearr;</a>
     @endif
   </div>
 

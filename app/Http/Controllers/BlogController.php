@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Post;
+use App\Support\Draft;
 use App\Support\Like;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
@@ -80,11 +81,11 @@ class BlogController extends Controller
 
     public function show(Request $request, Post $post): View
     {
-        abort_unless($post->isLive(), 404);
+        abort_unless(Draft::visible($post->isLive()), 404);
 
         // Count a view at most once per session per post.
         $seen = $request->session()->get('viewed_posts', []);
-        if (! in_array($post->id, $seen, true)) {
+        if ($post->isLive() && ! in_array($post->id, $seen, true)) {
             $post->increment('views');
             $request->session()->put('viewed_posts', [...$seen, $post->id]);
         }

@@ -7,6 +7,21 @@ so they don't get hit twice.
 
 ---
 
+## 2026-12-25 — Admin upgrades
+
+What each part does is in `context.md`. Why it is so:
+
+- The automatic reply is off by default, goes once a day per address and never
+  repeats what was typed, so the contact form can't be used to send spam.
+- WhatsApp can't be handed a file by a link, so a quotation travels as a private
+  link to its PDF. Clicking WhatsApp or Email on a draft marks it as sent.
+- `form-action 'self'` in the CSP blocks a form that redirects to wa.me. That is
+  why the button is a plain link and the status is saved by a second request.
+- Inside a container, `cqw` on the container itself measures the *window*. Use it
+  on children only (the shutter previews).
+
+---
+
 ## 2026-12-25 — New design: the market lane
 
 The purchased theme (Bootstrap, jQuery, GSAP, Swiper) is gone from the public

@@ -19,8 +19,8 @@
         <p class="adm-muted">/products/{{ $product->slug }}</p>
       @endif
     </div>
-    @if ($product->exists && $product->is_published)
-      <a href="{{ route('products.show', $product) }}" target="_blank" rel="noopener" class="adm-btn">View product &nearr;</a>
+    @if ($product->exists)
+      <a href="{{ route('products.show', $product) }}" target="_blank" rel="noopener" class="adm-btn">{{ $product->is_published ? 'View product' : 'Preview draft' }} &nearr;</a>
     @endif
   </div>
 

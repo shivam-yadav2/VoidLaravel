@@ -63,6 +63,8 @@ class Lead extends Model
         'brief',
         'status',
         'next_call_on',
+        'source_page',
+        'came_from',
         'ip_address',
         'read_at',
     ];
@@ -83,6 +85,11 @@ class Lead extends Model
     public function notes(): HasMany
     {
         return $this->hasMany(LeadNote::class)->latest()->latest('id');
+    }
+
+    public function quotes(): HasMany
+    {
+        return $this->hasMany(Quote::class)->latest()->latest('id');
     }
 
     /** Open leads whose call date is today (in the studio's time zone) or already past. */

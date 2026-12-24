@@ -46,6 +46,8 @@ class ContactController extends Controller
         $lead = Lead::create([
             ...$validated,
             'status' => Lead::STATUS_NEW,
+            'source_page' => $request->session()->get('visit.last'),
+            'came_from' => $request->session()->get('visit.from'),
             'ip_address' => $request->ip(),
         ]);
 

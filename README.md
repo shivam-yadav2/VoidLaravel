@@ -71,10 +71,18 @@ From `/admin` you can manage:
 - **Leads** — contact form submissions with a stage (new, contacted, quote
   sent, won, lost, archived), notes, a next call date and WhatsApp, call and
   email buttons. Search, CSV export, and a "Call today" list on the dashboard.
+- **Quotations** — items, discount, GST and terms become a PDF. The client gets
+  a private link (`/quote/{token}`) by WhatsApp or email, and you see when it
+  was opened. Sending or accepting one moves its lead along.
+- **Report** — visits a day, most viewed projects, where visits and leads come
+  from. Daily totals only; staff and bots are left out.
 - **Website text** — the words on the fixed pages (headline, six layers, the
   steps, About, SolarOS). An emptied field goes back to its original text.
 - **Work** — the portfolio: the shops on the home page lane and the pages at
-  `/work`. Text, colours, lettering, order, live link, screens, reels.
+  `/work`. Text, colours, lettering, live link, screens, reels. The "Lane order
+  and shutters" tab sets the order by dragging, and what each shutter says.
+- **Drafts** — "Preview draft" on posts, projects, products and pages opens the
+  real page for signed-in staff only.
 - **Blog** — posts with a featured image, category, draft/published status,
   scheduled publishing, reading time, and per-post SEO fields.
 - **Categories** — deleting one keeps its posts; they just become

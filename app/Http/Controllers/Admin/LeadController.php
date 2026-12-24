@@ -57,7 +57,7 @@ class LeadController extends Controller
             // Windows-1252 and mangles "₹", "–" and any non-Latin name.
             fwrite($out, "\xEF\xBB\xBF");
 
-            fputcsv($out, ['Name', 'Email', 'Phone', 'Company', 'Looking for', 'Budget', 'Brief', 'Stage', 'Next call', 'Notes', 'Received At (IST)']);
+            fputcsv($out, ['Name', 'Email', 'Phone', 'Company', 'Looking for', 'Budget', 'Brief', 'Stage', 'Next call', 'Notes', 'Came from', 'Page before the form', 'Received At (IST)']);
 
             foreach ($leads as $lead) {
                 fputcsv($out, array_map([self::class, 'csvSafe'], [
@@ -71,6 +71,8 @@ class LeadController extends Controller
                     $lead->stageName(),
                     $lead->next_call_on?->toDateString(),
                     $lead->notes()->where('is_event', false)->pluck('body')->implode("\n"),
+                    $lead->came_from,
+                    $lead->source_page,
                     $lead->created_at->displayTz()->format('Y-m-d H:i'),
                 ]));
             }
@@ -118,7 +120,7 @@ class LeadController extends Controller
             $lead->forceFill(['read_at' => now()])->save();
         }
 
-        return view('admin.leads.show', ['lead' => $lead->load('notes.user')]);
+        return view('admin.leads.show', ['lead' => $lead->load('notes.user', 'quotes')]);
     }
 
     /** Each card on the lead's page saves only its own fields. */

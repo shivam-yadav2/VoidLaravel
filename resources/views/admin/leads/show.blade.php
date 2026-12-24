@@ -91,6 +91,21 @@
       </div>
 
       <div class="adm-card">
+        <h2 class="adm-label">Quotations</h2>
+        @if ($lead->quotes->isNotEmpty())
+          <ul class="adm-simple-list" style="margin-bottom: 14px">
+            @foreach ($lead->quotes as $quote)
+              <li>
+                <span><a href="{{ route('admin.quotes.edit', $quote) }}" class="adm-link">{{ $quote->number }}</a><br />{{ \App\Models\Quote::inr($quote->total()) }}</span>
+                <span class="adm-badge adm-badge--{{ $quote->status }}">{{ $quote->statusName() }}</span>
+              </li>
+            @endforeach
+          </ul>
+        @endif
+        <a href="{{ route('admin.quotes.create', ['lead' => $lead]) }}" class="adm-btn adm-btn--block">Make a quotation</a>
+      </div>
+
+      <div class="adm-card">
         <h2 class="adm-label">Details</h2>
         <dl class="adm-dl">
           <dt>Email</dt>
@@ -101,6 +116,8 @@
           <dd>{{ $lead->kind ?: '—' }}</dd>
           <dt>Budget</dt>
           <dd>{{ $lead->budget ?: '—' }}</dd>
+          <dt>Came from</dt>
+          <dd>{{ $lead->came_from ?: '—' }}@if ($lead->source_page), by way of <a href="{{ url($lead->source_page) }}" target="_blank" rel="noopener" class="adm-link">{{ $lead->source_page }}</a>@endif</dd>
           <dt>IP</dt>
           <dd class="adm-muted adm-small">{{ $lead->ip_address ?: '—' }}</dd>
         </dl>

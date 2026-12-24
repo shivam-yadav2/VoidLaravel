@@ -22,7 +22,7 @@ from `/admin` without touching code.
 - MySQL/MariaDB via XAMPP: host `127.0.0.1`, port `3307`, database `dbvoid`
 - Admin UI: the website's colours and lettering, own files (`admin.css`,
   `admin-forms.css`), not built by Vite. Menu: `admin/partials/nav.blade.php`
-- Zero new composer dependencies added for any feature in this project,
+- `dompdf/dompdf` draws the quotation PDF. Everything else is hand-rolled,
   including 2FA (hand-rolled RFC 6238 TOTP — see `app/Support/Totp.php`)
 
 ## Structure
@@ -159,6 +159,18 @@ clean URLs. Mixing these up was a real bug caught during testing — see
 - **Website text** (`App\Support\Copy`, `$copy` in every view): originals and
   field list in `config/copy.php`, edits in `settings` under `copy_*`. Only
   text that differs from the original is stored.
+- **Shutters** (`Lane::shutter($shop)`): originals in `config/lane.php`, edits as
+  JSON in `settings` under `shutter_{shop}`. Order is `works.sort_order`. The
+  still picture under the 3D always shows the original first shutter.
+- **Drafts**: a public `show` action guards with `Draft::visible($published)`,
+  never a bare `abort_unless`. The layout adds the bar and `noindex`.
+- **Quote**: `items` is JSON, totals are worked out in the model. The PDF is
+  `pdf/quote.blade.php` (Dompdf: tables, no flexbox) with fonts in
+  `resources/fonts/pdf`; they have ₹ but no Devanagari.
+- **Visits** (`App\Support\Visits`, `CountVisit` middleware on the public GET
+  routes): daily totals in `page_views`, one count per page per visit. The
+  session remembers the source and last page, which `ContactController` copies
+  to the lead.
 - **Pictures**: always store uploads through `App\Support\ImageUpload` (WebP,
   shrunk, turned upright). GIFs and very large pictures are kept as they came.
 - **Post**: `status` (draft/published) + `published_at`. `scopePublished()` /

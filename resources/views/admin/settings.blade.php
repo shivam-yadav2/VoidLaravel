@@ -15,7 +15,7 @@
     @method('PUT')
 
     @foreach ($groups as $groupKey => $group)
-      <div class="adm-card">
+      <div class="adm-card" id="{{ $groupKey }}">
         <h2 class="adm-label">{{ $group['label'] }}</h2>
 
         <div class="adm-grid-2">

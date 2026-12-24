@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Page;
+use App\Support\Draft;
 use Illuminate\View\View;
 
 class PageController extends Controller
@@ -17,7 +18,7 @@ class PageController extends Controller
     {
         $page = Page::where('slug', $slug)->first();
 
-        abort_unless($page && $page->is_published, 404);
+        abort_unless($page && Draft::visible($page->is_published), 404);
 
         return view('pages.page', [
             'page' => $page,

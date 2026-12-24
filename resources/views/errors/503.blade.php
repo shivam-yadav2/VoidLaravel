@@ -9,11 +9,11 @@
     <meta name="robots" content="noindex" />
     <title>Back shortly | {{ config('app.name') }}</title>
     <style>
-      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #000; color: #fff; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center; padding: 24px; box-sizing: border-box; }
-      .code { color: #eaff48; font-size: 14px; letter-spacing: 3px; font-weight: 700; margin: 0 0 12px; }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #2741d0; color: #fff; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center; padding: 24px; box-sizing: border-box; }
+      .code { color: #ffc21a; font-size: 14px; letter-spacing: 3px; font-weight: 700; margin: 0 0 12px; }
       h1 { font-size: clamp(28px, 6vw, 48px); margin: 0 0 16px; }
-      p { color: #dfe0e4; max-width: 520px; margin: 0 auto 28px; line-height: 1.6; }
-      a { display: inline-block; background: #eaff48; color: #000; padding: 14px 28px; border-radius: 100px; font-weight: 600; text-decoration: none; }
+      p { color: #e4e8ff; max-width: 520px; margin: 0 auto 28px; line-height: 1.6; }
+      a { display: inline-block; background: #ffc21a; color: #161a4d; padding: 14px 28px; border-radius: 6px; font-weight: 600; text-decoration: none; }
     </style>
   </head>
   <body>

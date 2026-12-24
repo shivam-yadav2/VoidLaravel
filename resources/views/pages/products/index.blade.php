@@ -1,38 +1,31 @@
 @extends('layouts.app')
 
 @section('content')
-  <section class="hero-section hero-1 fix bg-cover" style="background-image: url({{ asset('assets/img/hero/hero-bg.webp') }});">
-    <div class="container">
-      <div class="arrow-shape float-bob-x">
-        <img src="{{ asset('assets/img/hero/arrow-icon.png') }}" alt="" />
-      </div>
-      <div class="row">
-        <div class="col-lg-12">
-          <div class="hero-content">
-            <h1 class="tx-title sec_title">Products we <br /> build &amp; run</h1>
-            <p class="hero-text wow fadeInUp" data-wow-delay=".3s">
-              Our own SaaS products and tools — designed, engineered and operated by the Void Layer team.
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+  <section class="head sun"><div class="in">
+    <h1>Shops we run ourselves</h1>
+    <p class="big">Our own software: designed, built and operated by the same team.</p>
+  </div></section>
 
-  <section class="products-section section-padding fix">
-    <div class="container">
-      @if ($products->isEmpty())
-        <div class="blog-empty products-empty">
-          <h2 class="h3">New products are in the works</h2>
-          <p>We&rsquo;re putting the finishing touches on our first products. Want early access or a demo? Get in touch.</p>
-          <a href="{{ route('contact') }}" class="theme-btn">
-            <img src="{{ asset('assets/img/button-arrow.svg') }}" alt="" />
-            Talk to us
-          </a>
+  @forelse ($products as $product)
+    <section class="prod" id="{{ $product->slug }}"><div class="in two">
+      <div>
+        <small>{{ implode(', ', array_filter([$product->category, $product->statusLabel()])) }}</small>
+        <h2>{{ $product->name }}</h2>
+        <p class="big">{{ $product->summary }}</p>
+        <div class="row">
+          <a class="btn k" href="{{ route('products.show', $product) }}">See how it works</a>
+          @if ($product->product_url)<a class="btn ol" href="{{ $product->product_url }}">{{ $product->ctaLabel() }}</a>@endif
         </div>
-      @else
-        @include('pages.products.showcase', ['products' => $products])
+      </div>
+      @if ($cover = $product->coverUrl() ?? $product->images->first()?->url())
+        <img class="shot" src="{{ $cover }}" alt="{{ $product->cover_image_alt ?: $product->name }}" loading="lazy" />
       @endif
-    </div>
-  </section>
+    </div></section>
+  @empty
+    <section><div class="in">
+      <h2>The next one is being built</h2>
+      <p class="big">Want early access or a demo? Tell us what you need.</p>
+      <a class="btn y" href="{{ route('contact') }}">Talk to us</a>
+    </div></section>
+  @endforelse
 @endsection

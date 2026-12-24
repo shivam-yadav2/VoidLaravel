@@ -18,12 +18,14 @@ use App\Http\Controllers\Admin\TechBadgeController;
 use App\Http\Controllers\Admin\TestimonialController;
 use App\Http\Controllers\Admin\TwoFactorController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\WorkController as AdminWorkController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\WorkController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -40,6 +42,9 @@ Route::get('/contact', [SiteController::class, 'contact'])->name('contact');
 Route::post('/contact', [ContactController::class, 'store'])
     ->middleware('throttle:8,1')
     ->name('contact.store');
+
+Route::get('/work', [WorkController::class, 'index'])->name('work.index');
+Route::get('/work/{work:slug}', [WorkController::class, 'show'])->name('work.show');
 
 Route::get('/products', [ProductController::class, 'index'])->name('products.index');
 Route::get('/products/{product:slug}', [ProductController::class, 'show'])->name('products.show');
@@ -97,7 +102,15 @@ Route::prefix('admin')->group(function () {
         Route::put('/categories/{category:id}', [AdminCategoryController::class, 'update'])->name('admin.categories.update');
         Route::delete('/categories/{category:id}', [AdminCategoryController::class, 'destroy'])->name('admin.categories.destroy');
 
-        // Own products (SaaS, apps) — card grid + detail modal on the site
+        // Portfolio projects — the shops on the home page lane, and /work
+        Route::get('/work', [AdminWorkController::class, 'index'])->name('admin.work.index');
+        Route::get('/work/create', [AdminWorkController::class, 'create'])->name('admin.work.create');
+        Route::post('/work', [AdminWorkController::class, 'store'])->name('admin.work.store');
+        Route::get('/work/{work:id}/edit', [AdminWorkController::class, 'edit'])->name('admin.work.edit');
+        Route::put('/work/{work:id}', [AdminWorkController::class, 'update'])->name('admin.work.update');
+        Route::delete('/work/{work:id}', [AdminWorkController::class, 'destroy'])->name('admin.work.destroy');
+
+        // Own products (SaaS, apps)
         Route::get('/products', [AdminProductController::class, 'index'])->name('admin.products.index');
         Route::get('/products/create', [AdminProductController::class, 'create'])->name('admin.products.create');
         Route::post('/products', [AdminProductController::class, 'store'])->name('admin.products.store');

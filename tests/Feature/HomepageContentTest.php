@@ -90,10 +90,10 @@ class HomepageContentTest extends TestCase
         $this->assertStringContainsString('1 day', $html);
     }
 
-    public function test_tech_badges_render_on_homepage(): void
+    public function test_tech_badges_render_on_the_services_page(): void
     {
         TechBadge::create(['title' => 'Laravel & MySQL', 'subtitle' => 'Backend', 'is_active' => true]);
 
-        $this->get('/')->assertSee('Laravel & MySQL')->assertSee('Backend');
+        $this->get('/services')->assertSee('Laravel & MySQL')->assertSee('Backend');
     }
 }

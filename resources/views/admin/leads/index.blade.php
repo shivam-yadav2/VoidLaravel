@@ -52,6 +52,7 @@
           <tr>
             <th>Name</th>
             <th>Company</th>
+            <th>Looking for</th>
             <th>Budget</th>
             <th>Status</th>
             <th>Received</th>
@@ -69,6 +70,7 @@
                 <div class="adm-muted adm-small">{{ $lead->email }}</div>
               </td>
               <td>{{ $lead->company ?: '—' }}</td>
+              <td>{{ $lead->kind ?: '—' }}</td>
               <td>{{ $lead->budget ?: '—' }}</td>
               <td><span class="adm-badge adm-badge--{{ $lead->status }}">{{ $lead->status }}</span></td>
               <td class="adm-muted adm-small">{{ $lead->created_at->displayTz()->format('d M Y, H:i') }}</td>

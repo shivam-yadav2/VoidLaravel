@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\Product;
+use App\Models\Work;
 use Illuminate\Http\Response;
 
 class SitemapController extends Controller
@@ -19,6 +20,14 @@ class SitemapController extends Controller
             ['loc' => route('contact'), 'priority' => '0.8', 'changefreq' => 'monthly'],
             ['loc' => route('blog.index'), 'priority' => '0.9', 'changefreq' => 'weekly'],
         ];
+
+        $works = Work::published()->ordered()->get();
+        if ($works->isNotEmpty()) {
+            $urls[] = ['loc' => route('work.index'), 'lastmod' => $works->max('updated_at')?->toAtomString(), 'priority' => '0.9', 'changefreq' => 'monthly'];
+        }
+        foreach ($works as $work) {
+            $urls[] = ['loc' => route('work.show', $work), 'lastmod' => $work->updated_at?->toAtomString(), 'priority' => '0.8', 'changefreq' => 'monthly'];
+        }
 
         $products = Product::published()->ordered()->get();
         if ($products->isNotEmpty()) {

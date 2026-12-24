@@ -7,6 +7,25 @@ so they don't get hit twice.
 
 ---
 
+## 2026-12-25 — New design: the market lane
+
+The purchased theme (Bootstrap, jQuery, GSAP, Swiper) is gone from the public
+site; admin, database and old URLs stayed. How it works is in `context.md`.
+
+- The portfolio table is `works`, not `projects`: an older Projects feature was
+  removed and its table may still exist on the live database.
+- Old copy is switched off by a migration only where the row still held the
+  seeded text word for word. The live site has admin-edited FAQs and services.
+- **Chrome crops a WebGL canvas under a solid bar.** The bar of shops covered
+  the bottom 58 px and Chrome cut 58 px off the *top* of the canvas. The bar has
+  `opacity: 0.999` for that reason. Don't "clean it up".
+- The design's "Open the site" links are private previews, so `site_url` is
+  empty until a project has a public address.
+- `public/build` is committed on purpose. Forgetting `npm run build` means the
+  change is not on the site.
+
+---
+
 ## 2026-10-11 — Full-site audit + fix pass, studio video
 
 Audit found the site rendering very differently from what the code implied.

@@ -18,7 +18,7 @@ return [
         'site_name' => 'Void Layer',
         'site_tagline' => 'Custom software, ERP & HRMS, and AI-powered automation',
         'site_description' => 'Void Layer helps businesses streamline operations through custom software, ERP & HRMS systems, web applications and AI-powered automation.',
-        'site_og_image' => 'assets/img/void_logo.png',
+        'site_og_image' => 'site/img/share.jpg',
 
         // Contact
         'contact_email' => 'hello@voidlayer.in',
@@ -57,24 +57,13 @@ return [
     ],
 
     /*
-    | Main navigation — one list used by the header menu and the error pages'
-    | suggested links. [route name, active-route pattern, label]
-    */
-    'nav' => [
-        ['home', 'home', 'Home'],
-        ['services', 'services', 'Services'],
-        ['products.index', 'products.*', 'Products'],
-        ['about', 'about', 'About'],
-        ['contact', 'contact', 'Contact'],
-    ],
-
-    /*
     | Fixed pages whose meta tags are editable at /admin/seo. Content pages and
     | blog posts are excluded — they carry their own meta fields on their own
     | edit screens.
     */
     'seo_pages' => [
         'home' => ['label' => 'Home', 'route' => 'home'],
+        'work.index' => ['label' => 'Work', 'route' => 'work.index'],
         'services' => ['label' => 'Services', 'route' => 'services'],
         'about' => ['label' => 'About', 'route' => 'about'],
         'contact' => ['label' => 'Contact', 'route' => 'contact'],

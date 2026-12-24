@@ -25,8 +25,8 @@ class ProductController extends Controller
     }
 
     /**
-     * Standalone detail page. On the site, cards open the same content in a
-     * modal; this URL is what gets shared, indexed, and used without JS.
+     * A product with its own designed page (pages/products/custom/{slug}) gets
+     * that; every other product uses the general one.
      */
     public function show(Product $product): View
     {
@@ -34,7 +34,7 @@ class ProductController extends Controller
 
         $product->load('images');
 
-        return view('pages.products.show', [
+        return view()->first(["pages.products.custom.{$product->slug}", 'pages.products.show'], [
             'product' => $product,
             'more' => Product::published()->with('images')->whereKeyNot($product->id)->ordered()->take(3)->get(),
             'seo' => [

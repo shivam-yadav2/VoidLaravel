@@ -32,9 +32,9 @@
 
 # Static asset caching.
 #
-# Local CSS/JS are linked with a ?v=<file mtime> query string (see
-# layouts/app.blade.php), so a changed file always gets a new URL and can be
-# cached for a long time. Images and fonts are NOT versioned, so they get a
+# Built CSS/JS carry a hash in their name and the 3D shop files (.bin) a ?v=
+# version, so a changed file always gets a new URL and can be cached for a
+# long time. Images and fonts are NOT versioned, so they get a
 # shorter lifetime and no `immutable` — otherwise replacing an image under the
 # same filename wouldn't reach returning visitors for a month.
 <IfModule mod_expires.c>
@@ -53,7 +53,7 @@
 </IfModule>
 
 <IfModule mod_headers.c>
-    <FilesMatch "\.(css|js|woff2?|ttf)$">
+    <FilesMatch "\.(css|js|bin|woff2?|ttf)$">
         Header set Cache-Control "public, max-age=31536000"
     </FilesMatch>
     <FilesMatch "\.(png|jpe?g|webp|svg|ico|mp4)$">

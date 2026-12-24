@@ -54,13 +54,14 @@ class LeadController extends Controller
             // Windows-1252 and mangles "₹", "–" and any non-Latin name.
             fwrite($out, "\xEF\xBB\xBF");
 
-            fputcsv($out, ['Name', 'Email', 'Company', 'Budget', 'Brief', 'Status', 'Received At (IST)']);
+            fputcsv($out, ['Name', 'Email', 'Company', 'Looking for', 'Budget', 'Brief', 'Status', 'Received At (IST)']);
 
             foreach ($leads as $lead) {
                 fputcsv($out, array_map([self::class, 'csvSafe'], [
                     $lead->name,
                     $lead->email,
                     $lead->company,
+                    $lead->kind,
                     $lead->budget,
                     $lead->brief,
                     $lead->status,

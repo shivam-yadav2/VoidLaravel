@@ -4,6 +4,27 @@ Run through this before pointing a real domain at this site. Nothing here
 is optional — each item is a genuine gap identified during a security
 review of the current code (2026-08-17). Check off as you go.
 
+## 0. Moving the live site to the new design
+
+Take a database backup first. Nothing is deleted, but the update switches old
+content rows off.
+
+```bash
+git pull
+composer install --no-dev --optimize-autoloader
+php artisan migrate --force          # works tables, leads.kind, old theme copy switched off
+php artisan db:seed --class=WorkSeeder --force
+php artisan optimize:clear && php artisan config:cache && php artisan route:cache && php artisan view:cache
+```
+
+- No Node on the server: `public/build` is part of the repository.
+- Edited FAQs, services and values stay as they are. Rows that still held the
+  old theme's text are switched off (not deleted) and replaced with the new copy.
+- Live services cards show under "We also do" on `/services`. Switch them off at
+  Admin → Feature cards if the six layers already cover them.
+- Add the live link of a project at Admin → Work to get its "Open the site" button.
+- `public/site` is about 41 MB, mostly video. Only what a visitor looks at is sent.
+
 ## 1. Environment (`.env`)
 
 - [ ] `APP_ENV=production`
@@ -86,7 +107,7 @@ keeps using the stale cached values.
 ## 8. Final pass before going live
 
 ```bash
-php artisan test          # all 83 should pass
+php artisan test
 ```
 
 Then manually: log into `/admin` with the new password, click through every

@@ -36,12 +36,12 @@ class BlogController extends Controller
             'q' => $q,
             'seo' => [
                 'key' => 'blog.index',
-                'title' => 'Blog',
-                'description' => 'Notes on custom software, ERP & HRMS, automation and shipping products — written by the Void Layer team.',
+                'title' => 'Journal',
+                'description' => 'Notes on custom software, ERP & HRMS, automation and shipping products, written by the Void Layer team.',
                 'canonical' => $this->canonical(route('blog.index'), $posts),
                 // Search result pages are thin, near-infinite duplicates.
                 'noindex' => $q !== '',
-                'breadcrumbs' => [['Home', route('home')], ['Blog', route('blog.index')]],
+                'breadcrumbs' => [['Home', route('home')], ['Journal', route('blog.index')]],
             ],
         ]);
     }
@@ -63,7 +63,7 @@ class BlogController extends Controller
             'activeCategory' => $category,
             'q' => null,
             'seo' => [
-                'title' => $category->name.' — Blog',
+                'title' => $category->name.', Journal',
                 'description' => $category->description ?: "Articles filed under {$category->name} from the Void Layer team.",
                 'canonical' => $this->canonical(route('blog.category', $category), $posts),
                 // An empty category is a thin page; keep it reachable but
@@ -71,7 +71,7 @@ class BlogController extends Controller
                 'noindex' => $posts->total() === 0,
                 'breadcrumbs' => [
                     ['Home', route('home')],
-                    ['Blog', route('blog.index')],
+                    ['Journal', route('blog.index')],
                     [$category->name, route('blog.category', $category)],
                 ],
             ],
@@ -110,7 +110,7 @@ class BlogController extends Controller
 
         $post->load(['category', 'author']);
 
-        $breadcrumbs = [['Home', route('home')], ['Blog', route('blog.index')]];
+        $breadcrumbs = [['Home', route('home')], ['Journal', route('blog.index')]];
         if ($post->category) {
             $breadcrumbs[] = [$post->category->name, route('blog.category', $post->category)];
         }

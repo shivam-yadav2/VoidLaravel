@@ -6,8 +6,7 @@
     <meta name="robots" content="noindex, nofollow" />
     <link rel="icon" href="{{ asset('assets/img/void_logo.png') }}" />
     <title>@yield('title', 'Admin') · {{ $site->site_name }}</title>
-    {{-- Cache-busted with the file's own mtime — see the same comment in
-         layouts/app.blade.php for why. --}}
+    {{-- Not built by Vite, so the file's own mtime tells browsers it changed. --}}
     <link rel="stylesheet" href="{{ asset('assets/css/admin.css') }}?v={{ @filemtime(public_path('assets/css/admin.css')) }}" />
     <link rel="stylesheet" href="{{ asset('assets/css/admin-forms.css') }}?v={{ @filemtime(public_path('assets/css/admin-forms.css')) }}" />
   </head>
@@ -24,6 +23,8 @@
               'icon' => '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11Z"/>'],
             ['route' => 'admin.posts.index', 'match' => 'admin.posts.*', 'label' => 'Blog',
               'icon' => '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6"/><path d="M9 13h6"/><path d="M9 17h4"/>'],
+            ['route' => 'admin.work.index', 'match' => 'admin.work.*', 'label' => 'Work',
+              'icon' => '<path d="M3 9 5 3h14l2 6"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v9h14v-9"/><path d="M9 21v-6h6v6"/>'],
             ['route' => 'admin.products.index', 'match' => 'admin.products.*', 'label' => 'Products',
               'icon' => '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05"/><path d="M12 22.08V12"/>'],
             ['route' => 'admin.categories.index', 'match' => 'admin.categories.*', 'label' => 'Categories',

@@ -5,8 +5,9 @@ first when picking the work back up.
 
 ## What this is
 
-A Laravel rebuild of the React/Vite site in `../new` (the "Void Layer" theme):
-a full content-managed site with lead capture, a blog, admin-editable policy
+The Voidlayer studio site. The home page is a walkable 3D market lane where
+every shop is a project. Behind it is a full content-managed site with lead
+capture, a portfolio, a blog, admin-editable policy
 pages, a dynamic homepage/about/services CMS, site-wide settings, per-page
 SEO, role-based admin accounts, a media library, redirects, optional
 reCAPTCHA, and optional TOTP two-factor auth for admin logins — all editable
@@ -14,11 +15,11 @@ from `/admin` without touching code.
 
 ## Stack
 
-- Laravel 12, PHP 8.2, Blade views (no frontend build step — no Vite, no npm)
+- Laravel 12, PHP 8.2, Blade views
+- Vite for `resources/css/site.css` and `resources/js/*`; the result in
+  `public/build` is committed, so the server needs no Node
+- three.js, only on the home page. No other frontend library
 - MySQL/MariaDB via XAMPP: host `127.0.0.1`, port `3307`, database `dbvoid`
-- Theme's original jQuery/GSAP/Bootstrap/Swiper vendor JS, loaded as plain
-  `<script>` tags in `resources/views/layouts/app.blade.php`, same order as
-  the React app's `loadLegacyVendor.ts`
 - Admin UI: dark sidebar + light content area, dependency-free
   (`admin.css`, `admin-forms.css`) — never touches the public site's CSS
 - Zero new composer dependencies added for any feature in this project,
@@ -29,7 +30,8 @@ from `/admin` without touching code.
 ```
 app/
   Http/Controllers/           SiteController, BlogController, PageController,
-                               ContactController, SitemapController
+                               ContactController, SitemapController,
+                               WorkController, ProductController
   Http/Controllers/Admin/     AuthController (login + 2FA challenge),
                                DashboardController, LeadController,
                                PostController, CategoryController,
@@ -54,25 +56,27 @@ config/site.php               defaults + admin field definitions: settings
                                truth for what /admin/settings and /admin/seo render
 
 resources/views/
-  layouts/app.blade.php       public site shell (head, vendor scripts, tracking)
-  partials/seo.blade.php      central meta tag renderer — see "SEO" below
-  partials/tracking-{head,body}.blade.php   GA/Meta Pixel/custom code, admin-configured
-  partials/{header,offcanvas,support-cta}.blade.php
-  pages/                      home, services, about, contact, blog/index,
-                               blog/show, page (generic content page)
-  sections/                   one partial per original React section component;
-                               testimonial/faq/feature-highlights/about-values/
-                               services-list/about-stats now query their own
-                               data from the CMS models (see "Content model")
-  admin/                      admin layout (sidebar nav) + one folder per
-                               resource; security.blade.php and
-                               two-factor-challenge.blade.php for 2FA
+  layouts/app.blade.php      page shell: head, header, footer, tracking
+  partials/                  header, footer, seo, tracking, reel, work-video, stages
+  pages/                     home, work, services, about, contact, blog, products, page
+  pages/products/custom/     a product's own designed page, named after its slug
+  admin/                     one folder per resource; layout.blade.php has the sidebar nav
 
-public/assets/
-  css/custom.css               hero headline + contact page + recaptcha styles
-  css/blog.css                 blog grid, post detail, policy page, .prose
-  css/admin.css                 admin chrome: sidebar (dark) + content (light)
-  css/admin-forms.css           admin form controls, dashboard, media grid, 2FA UI
+resources/css/site.css       the whole public site's CSS
+resources/js/site.js         every page: menu, videos, reels
+resources/js/home.js         home page: text over the lane, six layers
+resources/js/lane.js         the 3D lane (three.js), downloaded after the page is on screen
+
+public/build/                built by Vite and committed, the server needs no Node
+public/site/                 the design's files: 3D shops, videos, pictures
+public/assets/css/admin*.css the admin UI, separate from the public site
+
+config/lane.php              which 3D shops exist, their shutters, the clock
+config/studio.php            services layers, stages, SolarOS page lists
+config/site.php              settings defaults + the fields on /admin/settings and /admin/seo
+
+app/Support/Lane.php         the JSON the 3D lane reads
+app/Support/Menu.php         the main menu
 
 database/migrations/           see git log for exact order; roughly: leads,
                                settings, pages, categories, posts, seo_meta,
@@ -90,8 +94,8 @@ tests/Unit/TotpTest.php         TOTP verified against official RFC 6238 vectors
 tests/Feature/                  BlogTest, ContentTest, HomepageContentTest,
                                MediaLibraryTest, UserRolesTest,
                                RedirectsAndIntegrationsTest, RecaptchaTest,
-                               TwoFactorAuthTest — 83 tests total, run against
-                               in-memory SQLite, never touch `dbvoid`
+                               TwoFactorAuthTest, ProductsTest, WorkTest; run
+                               against in-memory SQLite, never touch `dbvoid`
 ```
 
 ## Routing model
@@ -121,7 +125,27 @@ edit URL mid-request. Public routes bind by **slug** (`{post:slug}` etc.) for
 clean URLs. Mixing these up was a real bug caught during testing — see
 `memory.md`.
 
+## The lane (home page)
+
+- `SiteController::home` prints `Lane::data()` as JSON: our own shop, every
+  published Work that has a `shop`, then the empty shop. Order is `sort_order`.
+- First paint is a still picture (`public/site/img/lane.webp`, `lane-tall.webp`)
+  with the real text over it. After `load`, `home.js` imports `lane.js`, which
+  takes the picture's place. No WebGL, data saver or an error: the picture and
+  normal links stay (`#lane.flat`).
+- Shops are Blender models with light baked into textures (day and night), so
+  nothing is lit in the browser. `.bin` = meshopt GLB, gzipped. Small textures
+  come first, sharp ones after on big screens, night ones only towards evening.
+- **The painted sign is part of the model.** Renaming a project does not rename
+  its shop. A new shop needs a new model plus an entry in `config/lane.php`.
+- `'wasm-unsafe-eval'` in the CSP is for the model decoder.
+
 ## Content model
+
+- **Work** (`works`, `work_media`): portfolio projects. Paths starting `/site/`
+  ship with the code and are never deleted by the admin; anything else is an
+  upload on the public disk (`MediaPath`). `is_concept` prints "is a sample
+  brand" on the page. `site_url` adds "Open the site".
 
 - **Lead**: contact form submissions. `budget` is validated against
   `Lead::BUDGETS` (allowlist), not free text. If reCAPTCHA is configured
@@ -136,18 +160,14 @@ clean URLs. Mixing these up was a real bug caught during testing — see
   terms) can be edited but not deleted, and their slug input is disabled in
   the form — see the disabled-input gotcha in `memory.md`.
 - **Testimonial / Faq / TechBadge / Stat**: simple sortable content blocks
-  (`is_active`, `sort_order`). Their section partials query
-  `Model::active()->get()` directly and render nothing (not an empty state,
+  (`is_active`, `sort_order`), passed in by `SiteController`. They render nothing (not an empty state,
   just nothing) when there's no active content — see
   `test_sections_render_nothing_when_empty_rather_than_erroring`.
 - **FeatureCard**: one table, `group` column (`services` | `about_values`)
   distinguishes the Services page "What We Build" cards from the About page
   "How We Work" cards — same shape, one admin screen with a group tab instead
-  of two near-identical CRUD screens. **Design trade-off**: the original
-  hand-tuned mixed grid (3 normal-width cards + 2 wide cards on Services) was
-  replaced with a uniform 3-column grid, since the card count is now
-  admin-controlled and unpredictable — an asymmetric layout assumes an exact
-  count.
+  of two near-identical CRUD screens. Services cards show under "We also do",
+  below the six layers from `config/studio.php`.
 - **Media**: standalone upload library (`/admin/media`) — files aren't tied
   to a specific post/page, just uploaded and referenced by copying the URL.
   No picker integration into other image fields yet (each still has its own
@@ -242,8 +262,8 @@ their own login, independent of admin/editor permissions.
 `app/Http/Middleware/SecurityHeaders.php`, registered globally in
 `bootstrap/app.php`, on every response (public and admin): `X-Frame-Options`,
 `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, a CSP
-(`'unsafe-inline'` allowed for script/style — the theme has inline
-`style="background-image:..."` and a few inline `<script>` blocks; a
+(`'unsafe-inline'` allowed for script/style — project colours are inline
+styles and there are a few inline `<script>` blocks; a
 nonce-based strict CSP would need those extracted first), and
 `Strict-Transport-Security` sent only once `$request->secure()` is true.
 
@@ -269,6 +289,8 @@ php artisan storage:link
 php artisan db:seed --class=AdminUserSeeder
 php artisan db:seed --class=ContentSeeder
 php artisan db:seed --class=HomepageContentSeeder
+php artisan db:seed --class=ProductSeeder
+php artisan db:seed --class=WorkSeeder
 ```
 
 Tests run against in-memory SQLite (`phpunit.xml`), never touch `dbvoid`:

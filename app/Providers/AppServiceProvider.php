@@ -2,13 +2,8 @@
 
 namespace App\Providers;
 
-use App\Models\Faq;
-use App\Models\FeatureCard;
 use App\Models\Page;
-use App\Models\Product;
-use App\Models\Stat;
-use App\Models\TechBadge;
-use App\Models\Testimonial;
+use App\Support\Menu;
 use App\Support\SiteConfig;
 use Carbon\Carbon;
 use Illuminate\Pagination\Paginator;
@@ -51,21 +46,8 @@ class AppServiceProvider extends ServiceProvider
 
         // Footer policy links. Cached and busted by the Page model on write, so
         // rendering the footer costs no query.
-        View::composer('partials.support-cta', function ($view) {
-            $view->with('footerPages', Page::footerLinks());
-        });
+        View::composer('partials.footer', fn ($view) => $view->with('footerPages', Page::footerLinks()));
 
-        // CMS-driven homepage/about/services sections get their data here
-        // rather than querying inside the Blade partial.
-        View::composer('sections.landing.products', function ($view) {
-            $view->with('products', Product::published()->with('images')->ordered()->take(6)->get());
-            $view->with('productTotal', Product::published()->count());
-        });
-        View::composer('sections.landing.faq', fn ($view) => $view->with('faqs', Faq::active()->get()));
-        View::composer('sections.landing.testimonial', fn ($view) => $view->with('testimonials', Testimonial::active()->get()));
-        View::composer('sections.landing.feature-highlights', fn ($view) => $view->with('badges', TechBadge::active()->get()));
-        View::composer('sections.about.about-stats', fn ($view) => $view->with('stats', Stat::active()->get()));
-        View::composer('sections.services.services-list', fn ($view) => $view->with('cards', FeatureCard::group(FeatureCard::GROUP_SERVICES)->active()->get()));
-        View::composer('sections.about.about-values', fn ($view) => $view->with('cards', FeatureCard::group(FeatureCard::GROUP_ABOUT_VALUES)->active()->get()));
+        View::composer(['partials.header', 'partials.footer', 'errors.public'], fn ($view) => $view->with('menu', Menu::links()));
     }
 }

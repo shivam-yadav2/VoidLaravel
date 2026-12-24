@@ -297,8 +297,8 @@ class SiteAuditFixesTest extends TestCase
             ->assertSee('Nothing lives at this address.')
             ->getContent();
 
-        preg_match('#<nav class="error-hero__links.*?</nav>#s', $html, $m);
-        foreach (['services', 'products.index', 'about', 'contact'] as $route) {
+        preg_match('#<nav class="try".*?</nav>#s', $html, $m);
+        foreach (['work.index', 'services', 'about', 'blog.index'] as $route) {
             $this->assertStringContainsString('href="'.route($route).'"', $m[0]);
         }
     }

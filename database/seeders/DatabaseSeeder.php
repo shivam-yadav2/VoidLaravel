@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             ContentSeeder::class,
             HomepageContentSeeder::class,
             ProductSeeder::class,
+            WorkSeeder::class,
         ]);
     }
 }

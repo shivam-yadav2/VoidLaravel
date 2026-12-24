@@ -42,17 +42,14 @@ class ProductsTest extends TestCase
         $this->get('/')->assertSee('id="products"', false)->assertSee('Attendly');
     }
 
-    public function test_cards_link_to_the_detail_page_and_ship_a_modal_template(): void
+    public function test_products_page_links_to_the_detail_page(): void
     {
         $this->product();
 
         $this->get('/products')
             ->assertOk()
-            ->assertSee('href="'.route('products.show', 'attendly').'"', false)
-            ->assertSee('data-product-open="attendly"', false)
-            ->assertSee('<template id="product-tpl-attendly">', false)
-            ->assertSee('data-product-modal', false)
-            ->assertSee('Payroll in one click');
+            ->assertSee('Shift attendance, leave and payroll in one place.')
+            ->assertSee('href="'.route('products.show', 'attendly').'"', false);
     }
 
     public function test_detail_page_shows_everything_and_drafts_404(): void
@@ -62,7 +59,7 @@ class ProductsTest extends TestCase
 
         $this->get('/products/attendly')
             ->assertOk()
-            ->assertSee('<h1 class="pd-name"', false)
+            ->assertSee('<h1>Attendly</h1>', false)
             ->assertSee('Leave approvals')
             ->assertSee('https://attendly.example.com', false)
             ->assertSee('"@type":"SoftwareApplication"', false);
@@ -129,7 +126,7 @@ class ProductsTest extends TestCase
         Storage::disk('public')->assertMissing($second->path);
         $this->assertSame('live', $product->status);
 
-        // The public modal/page shows the lazily-loaded embed, not an iframe.
+        // The public page shows the lazily-loaded embed, not an iframe.
         $this->get('/products/stocky')->assertSee('data-embed-src="https://www.youtube-nocookie.com', false)->assertDontSee('<iframe', false);
     }
 
@@ -161,26 +158,32 @@ class ProductsTest extends TestCase
         $editor = User::factory()->create(['role' => User::ROLE_EDITOR]);
 
         $this->get('/sitemap.xml')->assertSee(route('products.show', 'attendly'), false);
-        $this->get('/')->assertSee('href="'.route('products.index').'"', false);
         $this->actingAs($editor)->get('/admin/products')->assertOk()->assertSee('Attendly');
         $this->actingAs($editor)->get('/admin/products/create')->assertOk()->assertSee('YouTube or Vimeo link');
         $this->actingAs($editor)->get('/admin/products/'.Product::first()->id.'/edit')->assertOk()->assertSee('Key features');
     }
 
-    public function test_main_menu_has_exactly_the_five_pages_and_blog_lives_in_the_footer(): void
+    /** @return list<string> */
+    private function menu(): array
     {
-        $html = $this->get('/')->assertOk()->getContent();
+        preg_match('#<nav id="nav".*?</nav>#s', $this->get('/')->assertOk()->getContent(), $nav);
+        preg_match_all('#<a [^>]*>([^<]+)</a>#', $nav[0], $links);
 
-        preg_match_all('#<span class="site-menu__label"[^>]*>([^<]+)</span>#', $html, $m);
-        $this->assertSame(['Home', 'Services', 'Products', 'About', 'Contact'], $m[1]);
+        return $links[1];
+    }
 
-        preg_match('#<nav class="footer-links".*?</nav>#s', $html, $footer);
-        $this->assertStringContainsString('href="'.route('blog.index').'"', $footer[0]);
-        $this->assertStringContainsString('href="'.route('products.index').'"', $footer[0]);
+    public function test_menu_names_a_single_product_and_lists_several(): void
+    {
+        $this->assertSame(['Work', 'Services', 'About', 'Journal'], $this->menu());
 
-        // Projects is gone entirely.
+        $this->product();
+        $this->assertSame(['Work', 'Services', 'Attendly', 'About', 'Journal'], $this->menu());
+
+        $this->product(['name' => 'Stocky', 'slug' => 'stocky']);
+        $this->assertSame(['Work', 'Services', 'Products', 'About', 'Journal'], $this->menu());
+
+        // The old Projects feature stays gone.
         $this->get('/projects')->assertNotFound();
-        $this->assertStringNotContainsString('/projects', $html);
     }
 
     public function test_product_seeder_creates_solaros_once_with_its_media(): void
@@ -198,7 +201,7 @@ class ProductsTest extends TestCase
         Storage::disk('public')->assertExists([$solar->logo, $solar->cover_image, ...$solar->images->pluck('path')->all()]);
 
         $this->get('/')->assertSee('id="products"', false)->assertSee('SolarOS');
-        $this->get('/products/solaros')->assertOk()->assertSee('From first enquiry to long-term trust');
+        $this->get('/products/solaros')->assertOk()->assertSee('One rooftop, start to finish');
     }
 
     public function test_an_oversized_upload_returns_to_the_form_with_a_message(): void

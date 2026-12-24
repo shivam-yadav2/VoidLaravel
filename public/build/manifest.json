@@ -1,0 +1,32 @@
+{
+  "resources/css/site.css": {
+    "file": "assets/site-DR_7P3j4.css",
+    "src": "resources/css/site.css",
+    "isEntry": true,
+    "name": "site",
+    "names": [
+      "site.css"
+    ]
+  },
+  "resources/js/home.js": {
+    "file": "assets/home-C5qKAqKD.js",
+    "name": "home",
+    "src": "resources/js/home.js",
+    "isEntry": true,
+    "dynamicImports": [
+      "resources/js/lane.js"
+    ]
+  },
+  "resources/js/lane.js": {
+    "file": "assets/lane-C079pe0M.js",
+    "name": "lane",
+    "src": "resources/js/lane.js",
+    "isDynamicEntry": true
+  },
+  "resources/js/site.js": {
+    "file": "assets/site-DD4DHcl6.js",
+    "name": "site",
+    "src": "resources/js/site.js",
+    "isEntry": true
+  }
+}

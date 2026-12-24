@@ -31,6 +31,8 @@
           <dd><a href="mailto:{{ $lead->email }}" class="adm-link">{{ $lead->email }}</a></dd>
           <dt>Company</dt>
           <dd>{{ $lead->company ?: '—' }}</dd>
+          <dt>Looking for</dt>
+          <dd>{{ $lead->kind ?: '—' }}</dd>
           <dt>Budget</dt>
           <dd>{{ $lead->budget ?: '—' }}</dd>
           <dt>IP</dt>

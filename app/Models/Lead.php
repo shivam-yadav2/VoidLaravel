@@ -31,10 +31,21 @@ class Lead extends Model
         'Not sure yet',
     ];
 
+    /** "What are you building?" on the contact form. */
+    public const KINDS = [
+        'Website',
+        'Mobile app',
+        'ERP, CRM or HRMS',
+        'Automation or AI',
+        'Marketing and SEO',
+        'SolarOS demo',
+    ];
+
     protected $fillable = [
         'name',
         'email',
         'company',
+        'kind',
         'budget',
         'brief',
         'status',

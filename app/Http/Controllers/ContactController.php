@@ -22,6 +22,7 @@ class ContactController extends Controller
         $rules = [
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:190'],
+            'kind' => ['nullable', Rule::in(Lead::KINDS)],
             'company' => ['nullable', 'string', 'max:150'],
             'budget' => ['nullable', Rule::in(Lead::BUDGETS)],
             'brief' => ['required', 'string', 'max:5000'],
@@ -48,7 +49,7 @@ class ContactController extends Controller
 
         return redirect()
             ->route('contact')
-            ->with('contact_success', 'Thanks — your message is in. We reply within one business day.')
+            ->with('contact_success', 'Thanks, your message is in. We reply within one business day.')
             ->withFragment('contact-form');
     }
 

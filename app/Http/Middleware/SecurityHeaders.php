@@ -9,10 +9,11 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Applies to every response, public and admin alike. Values are deliberately
- * conservative rather than maximally strict: the theme relies on inline
- * <style="background-image:..."> attributes and a handful of inline <script>
- * blocks (hero headline animation, contact form, admin sidebar toggle), so a
- * nonce-free CSP has to allow 'unsafe-inline' for script/style or those break.
+ * conservative rather than maximally strict: the site relies on inline style
+ * attributes (each project's own colours) and a handful of inline <script>
+ * blocks (consent banner, admin sidebar toggle), so a nonce-free CSP has to
+ * allow 'unsafe-inline' for script/style or those break. 'wasm-unsafe-eval'
+ * is for the 3D lane: its models are unpacked by a small WebAssembly decoder.
  * It still blocks the thing that actually matters after an XSS bug: loading
  * script/style/objects from an attacker-controlled external origin.
  *
@@ -59,9 +60,9 @@ class SecurityHeaders
 
         $response->headers->set('Content-Security-Policy', implode('; ', [
             "default-src 'self'",
-            "script-src 'self' 'unsafe-inline' ".$sources(self::ANALYTICS, self::META_PIXEL, self::RECAPTCHA),
+            "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' ".$sources(self::ANALYTICS, self::META_PIXEL, self::RECAPTCHA),
             "style-src 'self' 'unsafe-inline' ".$sources(self::FONTS_CSS, ['https://www.gstatic.com']),
-            "img-src 'self' data: ".$sources(self::ANALYTICS, self::META_PIXEL),
+            "img-src 'self' data: blob: ".$sources(self::ANALYTICS, self::META_PIXEL),
             "font-src 'self' data: ".$sources(self::FONTS),
             "connect-src 'self' ".$sources(self::ANALYTICS, self::META_PIXEL, self::RECAPTCHA),
             "frame-src ".$sources(self::RECAPTCHA, ['https://www.facebook.com'], self::VIDEO_EMBEDS),

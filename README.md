@@ -1,7 +1,7 @@
 # Void Layer — Laravel site
 
-Marketing site (converted from the React/Vite app in `../new`) with a full
-content-managed backend: lead capture, a blog, admin-editable policy pages, a
+The Voidlayer studio site: a 3D market lane where every shop is a project,
+with a full content-managed backend: lead capture, portfolio, a blog, admin-editable policy pages, a
 dynamic homepage/about/services CMS, role-based admin accounts, a media
 library, marketing integrations, redirects, and optional two-factor auth —
 all editable from `/admin` without touching code.
@@ -16,6 +16,7 @@ those before making structural changes or going live.
 - PHP 8.2+ with `pdo_mysql`
 - XAMPP MySQL/MariaDB
 - Composer
+- Node 20+, only to change CSS or JS (`npm install`, then `npm run dev` or `npm run build`)
 
 ## Database
 
@@ -38,10 +39,11 @@ php artisan storage:link
 php artisan db:seed --class=AdminUserSeeder
 php artisan db:seed --class=ContentSeeder
 php artisan db:seed --class=HomepageContentSeeder
+php artisan db:seed --class=ProductSeeder
+php artisan db:seed --class=WorkSeeder
 ```
 
-All three seeders use `firstOrCreate` and are safe to re-run — they never
-overwrite an admin's edits.
+All seeders are safe to re-run: they never overwrite an admin's edits.
 
 ## Running
 
@@ -68,6 +70,8 @@ From `/admin` you can manage:
 
 - **Leads** — contact form submissions: search, status filters, unread
   markers, detail view, delete, CSV export.
+- **Work** — the portfolio: the shops on the home page lane and the pages at
+  `/work`. Text, colours, lettering, order, live link, screens, reels.
 - **Blog** — posts with a featured image, category, draft/published status,
   scheduled publishing, reading time, and per-post SEO fields.
 - **Categories** — deleting one keeps its posts; they just become
@@ -98,27 +102,27 @@ From `/admin` you can manage:
 
 ```
 resources/views/
-  layouts/app.blade.php      shared chrome (head, header, offcanvas, footer, vendor JS, tracking)
-  partials/seo.blade.php     central meta tag renderer (admin overrides win)
-  partials/tracking-{head,body}.blade.php   GA/Meta Pixel/custom code
-  partials/                  header, offcanvas, support-cta
-  pages/                     home, services, about, contact, blog/index, blog/show, page
-  sections/                  one partial per original React section component —
-                              several now query their own CMS data (testimonials, FAQs, …)
+  layouts/app.blade.php      page shell: head, header, footer, tracking
+  partials/                  header, footer, seo, tracking, reel, work-video, stages
+  pages/                     home, work, services, about, contact, blog, products, page
+  pages/products/custom/     a product's own designed page, named after its slug
   admin/                     one folder per resource; layout.blade.php has the sidebar nav
 
-public/assets/                theme CSS/JS/images, copied from the React app
-  css/custom.css               hero headline + contact page + recaptcha styles
-  css/blog.css                 blog grid, post detail, policy page, .prose styles
-  css/admin.css, admin-forms.css   admin UI: dark sidebar, light content area, no CDN
+resources/css/site.css       the whole public site's CSS
+resources/js/site.js         every page: menu, videos, reels
+resources/js/home.js         home page: text over the lane, six layers
+resources/js/lane.js         the 3D lane (three.js), downloaded after the page is on screen
 
-config/site.php               settings defaults + which fields render on
-                               /admin/settings and /admin/seo — edit this file
-                               to add a new setting or a new SEO-manageable page
+public/build/                built by Vite and committed, the server needs no Node
+public/site/                 the design's files: 3D shops, videos, pictures
+public/assets/css/admin*.css the admin UI, separate from the public site
 
-app/Support/Totp.php          RFC 6238 TOTP for 2FA (no composer dependency)
-app/Rules/Recaptcha.php       server-side reCAPTCHA v2 verification
-app/Http/Middleware/SecurityHeaders.php   CSP + security headers, every response
+config/lane.php              which 3D shops exist, their shutters, the clock
+config/studio.php            services layers, stages, SolarOS page lists
+config/site.php              settings defaults + the fields on /admin/settings and /admin/seo
+
+app/Support/Lane.php         the JSON the 3D lane reads
+app/Support/Menu.php         the main menu
 ```
 
 Routes are in `routes/web.php`. Public write endpoint: `POST /contact`. The
@@ -127,8 +131,8 @@ catch-all `GET /{page}` for admin-managed pages (which also checks the
 
 ## Notes
 
-- The theme's jQuery/GSAP/Bootstrap/Swiper vendor scripts load as plain
-  `<script>` tags in the original order — there is **no JS build step**.
+- After changing `resources/css` or `resources/js`, run `npm run build` and
+  commit `public/build`.
 - The contact form posts to Laravel with CSRF, server-side validation, a
   honeypot field, and optional reCAPTCHA v2 (once configured in Settings).
   `budget` is validated against `Lead::BUDGETS`, which also renders the pills.
@@ -139,6 +143,6 @@ catch-all `GET /{page}` for admin-managed pages (which also checks the
   Content is stored and rendered as raw HTML; safe because only authenticated
   admins can write it. Same trust model applies to the custom head/body code
   and reCAPTCHA/TOTP secrets — all admin-only surfaces.
-- `php artisan test` runs the full suite (83 tests, including a TOTP unit
+- `php artisan test` runs the full suite (including a TOTP unit
   test verified against the official RFC 6238 vectors) against in-memory
   SQLite — it never touches the real `dbvoid` database.

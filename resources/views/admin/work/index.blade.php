@@ -38,7 +38,7 @@
               </td>
               <td>{{ $work->trade }}</td>
               <td>
-                <span class="adm-badge adm-badge--{{ $work->is_published ? 'contacted' : 'archived' }}">{{ $work->is_published ? 'published' : 'draft' }}</span>
+                <span class="adm-badge adm-badge--{{ $work->is_published ? 'published' : 'archived' }}">{{ $work->is_published ? 'published' : 'draft' }}</span>
                 @if ($work->is_concept)<span class="adm-badge adm-badge--new">sample brand</span>@endif
               </td>
               <td class="adm-muted adm-small">{{ $work->shop ? config("lane.shops.{$work->shop}.sign") : 'none' }}</td>

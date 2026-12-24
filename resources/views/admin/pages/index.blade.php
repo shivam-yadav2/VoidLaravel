@@ -30,7 +30,7 @@
               </td>
               <td class="adm-muted adm-small">/{{ $page->slug }}</td>
               <td>
-                <span class="adm-badge adm-badge--{{ $page->is_published ? 'contacted' : 'archived' }}">
+                <span class="adm-badge adm-badge--{{ $page->is_published ? 'published' : 'archived' }}">
                   {{ $page->is_published ? 'published' : 'draft' }}
                 </span>
               </td>

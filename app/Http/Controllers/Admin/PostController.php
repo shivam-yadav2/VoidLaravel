@@ -6,10 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Post;
 use App\Models\Redirect;
+use App\Support\ImageUpload;
 use App\Support\Like;
-use Illuminate\Support\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -119,7 +120,7 @@ class PostController extends Controller
     private function storeImage(Request $request): ?string
     {
         return $request->hasFile('featured_image')
-            ? $request->file('featured_image')->store('blog', 'public')
+            ? ImageUpload::store($request->file('featured_image'), 'blog', 1600)
             : null;
     }
 
@@ -139,7 +140,7 @@ class PostController extends Controller
             'category_id' => ['nullable', 'exists:categories,id'],
             'status' => ['required', Rule::in(Post::STATUSES)],
             'published_at' => ['nullable', 'date'],
-            'featured_image' => ['nullable', 'image', 'max:4096'],
+            'featured_image' => ['nullable', 'image', 'max:'.ImageUpload::MAX_KB],
             'featured_image_alt' => ['nullable', 'string', 'max:255'],
             'read_minutes' => ['nullable', 'integer', 'min:1', 'max:120'],
             'meta_title' => ['nullable', 'string', 'max:255'],

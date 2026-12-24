@@ -16,7 +16,7 @@
       <div class="adm-field">
         <label>Upload images</label>
         <input type="file" name="files[]" accept="image/*" multiple required />
-        <span class="adm-help">You can select multiple files at once. Max 4 MB each.</span>
+        <span class="adm-help">You can select multiple files at once. Max {{ \App\Support\UploadLimit::human(\App\Support\UploadLimit::fileKb(\App\Support\ImageUpload::MAX_KB)) }}. Pictures are shrunk to WebP for you.</span>
       </div>
       <button type="submit" class="adm-btn adm-btn--primary">Upload</button>
     </form>

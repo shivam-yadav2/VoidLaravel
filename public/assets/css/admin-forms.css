@@ -11,14 +11,15 @@
   grid-column: 1 / -1;
 }
 
+.adm-field input:not([type="checkbox"], [type="radio"]),
 .adm-field textarea,
 .adm-field select {
-  background: var(--adm-bg);
-  border: 1px solid var(--adm-border);
+  background: var(--adm-panel);
+  border: 1.5px solid #b9c0ea;
   border-radius: 10px;
-  padding: 13px 15px;
+  padding: 10px 13px;
   color: var(--adm-text);
-  font-size: 15px;
+  font-size: 16px;
   font-family: inherit;
   width: 100%;
 }
@@ -28,19 +29,25 @@
   line-height: 1.6;
 }
 
+.adm-field input:focus,
 .adm-field textarea:focus,
 .adm-field select:focus {
   outline: none;
   border-color: var(--adm-theme);
 }
 
-.adm-field input[type="file"] {
-  background: var(--adm-bg);
-  border: 1px dashed var(--adm-border);
+.adm-field input[type="color"]:not([hidden]) {
+  height: 44px;
+  padding: 4px;
+}
+
+.adm-field input[type="file"]:not([hidden]) {
+  background: var(--adm-panel-2);
+  border: 1.5px dashed #b9c0ea;
   border-radius: 10px;
   padding: 12px 15px;
   color: var(--adm-muted);
-  font-size: 14px;
+  font-size: 15px;
   font-family: inherit;
   width: 100%;
   cursor: pointer;
@@ -54,7 +61,7 @@
   padding: 7px 13px;
   margin-right: 12px;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 15px;
   cursor: pointer;
 }
 
@@ -65,14 +72,14 @@
 
 .adm-help {
   color: var(--adm-muted);
-  font-size: 12.5px;
-  margin-top: 8px;
-  line-height: 1.5;
+  font-size: 14.5px;
+  margin-top: 6px;
+  line-height: 1.4;
 }
 
 .adm-field-error {
   color: var(--adm-danger);
-  font-size: 12.5px;
+  font-size: 14.5px;
   margin-top: 8px;
 }
 
@@ -107,12 +114,12 @@
 }
 
 .adm-inline-form input[type="text"] {
-  background: var(--adm-bg);
+  background: var(--adm-panel);
   border: 1px solid var(--adm-border);
   border-radius: 8px;
   padding: 8px 12px;
   color: var(--adm-text);
-  font-size: 14px;
+  font-size: 15px;
   font-family: inherit;
   min-width: 0;
   flex: 1;
@@ -142,7 +149,7 @@
   border: 1px solid var(--adm-border);
   border-radius: 10px;
   overflow: hidden;
-  background: var(--adm-bg);
+  background: var(--adm-panel);
 }
 
 .adm-editor__bar {
@@ -161,7 +168,7 @@
   border-radius: 6px;
   color: var(--adm-text);
   padding: 6px 11px;
-  font-size: 13px;
+  font-size: 15px;
   font-family: inherit;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -175,7 +182,7 @@
 .adm-editor__hint {
   margin-left: auto;
   color: var(--adm-muted);
-  font-size: 12px;
+  font-size: 14.5px;
 }
 
 .adm-editor__area {
@@ -185,7 +192,7 @@
   color: var(--adm-text);
   padding: 18px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.7;
   resize: vertical;
   display: block;
@@ -215,7 +222,7 @@
   border: 1px solid var(--adm-border);
   background: var(--adm-panel);
   color: var(--adm-text);
-  font-size: 14px;
+  font-size: 15px;
   text-decoration: none;
 }
 
@@ -226,7 +233,7 @@
 .adm-pagination .active .page-link {
   background: var(--adm-theme);
   border-color: var(--adm-theme);
-  color: #000;
+  color: #fff;
   font-weight: 600;
 }
 
@@ -249,7 +256,7 @@
   place-items: center;
   background: var(--adm-panel-2);
   color: var(--adm-muted);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
 }
 
@@ -271,9 +278,7 @@
 
 .adm-field--inline label {
   margin: 0;
-  text-transform: none;
-  letter-spacing: 0;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .adm-check--inline {
@@ -282,43 +287,6 @@
 
 .adm-inline-delete {
   margin-top: 10px;
-}
-
-/* ---- Dashboard ---- */
-.adm-stat-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 16px;
-  margin-bottom: 24px;
-}
-
-.adm-stat-card {
-  background: var(--adm-panel);
-  border: 1px solid var(--adm-border);
-  border-radius: 14px;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  box-shadow: 0 1px 2px rgba(20, 20, 30, .03);
-}
-
-.adm-stat-card__label {
-  color: var(--adm-muted);
-  font-size: 13px;
-}
-
-.adm-stat-card__value {
-  font-size: 28px;
-  font-weight: 650;
-  color: var(--adm-text);
-}
-
-.adm-quick-actions {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 28px;
 }
 
 .adm-simple-list {
@@ -367,7 +335,7 @@
 }
 
 .adm-media-item__url {
-  font-size: 11px;
+  font-size: 13.5px;
   color: var(--adm-muted);
   background: var(--adm-panel-2);
   border: 1px solid var(--adm-border);
@@ -386,11 +354,11 @@
 .adm-media-item__alt input {
   flex: 1;
   min-width: 0;
-  background: var(--adm-bg);
+  background: var(--adm-panel);
   border: 1px solid var(--adm-border);
   border-radius: 6px;
   padding: 6px 8px;
-  font-size: 13px;
+  font-size: 15px;
   font-family: inherit;
   color: var(--adm-text);
 }
@@ -420,7 +388,7 @@
   border-radius: 8px;
   padding: 10px 12px;
   text-align: center;
-  font-size: 14px;
+  font-size: 15px;
   letter-spacing: 0.5px;
 }
 
@@ -454,7 +422,7 @@
 }
 
 .adm-confirm-form input {
-  background: var(--adm-bg);
+  background: var(--adm-panel);
   border: 1px solid var(--adm-border);
   border-radius: 8px;
   padding: 10px 14px;
@@ -473,11 +441,11 @@
 }
 
 .adm-inline-security-form input[type="password"] {
-  background: var(--adm-bg);
+  background: var(--adm-panel);
   border: 1px solid var(--adm-border);
   border-radius: 8px;
   padding: 9px 13px;
-  font-size: 14px;
+  font-size: 15px;
   font-family: inherit;
   color: var(--adm-text);
 }
@@ -502,7 +470,7 @@
 }
 
 .adm-gallery__item {
-  border: 1px solid #e3e5ea;
+  border: 1px solid var(--adm-border);
   border-radius: 12px;
   padding: 8px;
   display: flex;
@@ -526,10 +494,28 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .adm-gallery__row input[type="number"] {
   width: 56px;
   margin-left: 4px;
+}
+
+.adm-gallery__item input:is([type="text"], [type="number"]) {
+  border: 1.5px solid #b9c0ea;
+  border-radius: 8px;
+  padding: 6px 9px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--adm-text);
+}
+
+.adm-gallery__item .adm-check {
+  margin: 0;
+  font-size: 15px;
+}
+
+.adm-simple-list span {
+  white-space: nowrap;
 }

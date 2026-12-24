@@ -12,7 +12,7 @@ content rows off.
 ```bash
 git pull
 composer install --no-dev --optimize-autoloader
-php artisan migrate --force          # works tables, leads.kind, old theme copy switched off
+php artisan migrate --force          # works, lead follow-up, old theme copy switched off
 php artisan db:seed --class=WorkSeeder --force
 php artisan optimize:clear && php artisan config:cache && php artisan route:cache && php artisan view:cache
 ```
@@ -40,9 +40,22 @@ php artisan optimize:clear && php artisan config:cache && php artisan route:cach
 - [ ] `ADMIN_EMAIL` / `ADMIN_PASSWORD` — change from the defaults
       (`admin@voidlayer.in` / `password`), then re-run:
       `php artisan db:seed --class=AdminUserSeeder`
-- [ ] `MAIL_MAILER` — currently `log` (new leads never trigger an email).
-      Set up real SMTP/Mailgun/SES if you want to be notified when a lead
-      comes in, rather than having to check `/admin/leads`.
+- [ ] Mail — `MAIL_MAILER=log` sends nothing. With a mailbox at the host:
+
+      ```
+      MAIL_MAILER=smtp
+      MAIL_SCHEME=smtps
+      MAIL_HOST=mail.your-domain
+      MAIL_PORT=465
+      MAIL_USERNAME=hello@your-domain
+      MAIL_PASSWORD="…"
+      MAIL_FROM_ADDRESS=hello@your-domain
+      ```
+
+      Run `php artisan config:cache`, then press "Send a test email" at
+      Admin → Settings → Lead emails. The automatic reply is switched on there.
+- [ ] `upload_max_filesize` / `post_max_size` in php.ini: 20M / 64M. Pictures up
+      to 12 MB are accepted and shrunk; the admin shows the server's real limit.
 
 ## 2. Web server (Apache / XAMPP)
 

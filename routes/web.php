@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\StatController;
 use App\Http\Controllers\Admin\TechBadgeController;
 use App\Http\Controllers\Admin\TestimonialController;
+use App\Http\Controllers\Admin\TextController;
 use App\Http\Controllers\Admin\TwoFactorController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\WorkController as AdminWorkController;
@@ -88,6 +89,8 @@ Route::prefix('admin')->group(function () {
         Route::get('/leads/{lead}', [LeadController::class, 'show'])->name('admin.leads.show');
         Route::patch('/leads/{lead}', [LeadController::class, 'update'])->name('admin.leads.update');
         Route::delete('/leads/{lead}', [LeadController::class, 'destroy'])->name('admin.leads.destroy');
+        Route::post('/leads/{lead}/notes', [LeadController::class, 'storeNote'])->name('admin.leads.notes.store');
+        Route::delete('/leads/{lead}/notes/{note}', [LeadController::class, 'destroyNote'])->scopeBindings()->name('admin.leads.notes.destroy');
 
         // Blog
         Route::get('/posts', [AdminPostController::class, 'index'])->name('admin.posts.index');
@@ -125,6 +128,10 @@ Route::prefix('admin')->group(function () {
         Route::get('/pages/{page:id}/edit', [AdminPageController::class, 'edit'])->name('admin.pages.edit');
         Route::put('/pages/{page:id}', [AdminPageController::class, 'update'])->name('admin.pages.update');
         Route::delete('/pages/{page:id}', [AdminPageController::class, 'destroy'])->name('admin.pages.destroy');
+
+        // Words on the fixed pages
+        Route::get('/text/{tab?}', [TextController::class, 'edit'])->name('admin.text.edit');
+        Route::put('/text/{tab}', [TextController::class, 'update'])->name('admin.text.update');
 
         // Homepage / marketing content blocks
         Route::get('/testimonials', [TestimonialController::class, 'index'])->name('admin.testimonials.index');
@@ -177,6 +184,7 @@ Route::prefix('admin')->group(function () {
         Route::middleware('admin.only')->group(function () {
             Route::get('/settings', [SettingController::class, 'edit'])->name('admin.settings.edit');
             Route::put('/settings', [SettingController::class, 'update'])->name('admin.settings.update');
+            Route::post('/settings/test-mail', [SettingController::class, 'testMail'])->middleware('throttle:5,1')->name('admin.settings.test-mail');
 
             Route::get('/seo', [SeoController::class, 'index'])->name('admin.seo.index');
             Route::get('/seo/{key}', [SeoController::class, 'edit'])->name('admin.seo.edit');

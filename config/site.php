@@ -50,6 +50,9 @@ return [
 
         // Notifications
         'lead_notification_email' => '',
+        'lead_auto_reply' => '0',
+        'lead_auto_reply_subject' => 'We have your message',
+        'lead_auto_reply_text' => "Hello,\n\nThank you for writing to Voidlayer. Your message has reached us, and a senior team member will reply within one business day.\n\nIf it is urgent, call or WhatsApp us on +91 94157 29564.\n\nVoidlayer, Lucknow\nhttps://voidlayer.in",
 
         // "Page not found" (404) page
         'not_found_title' => 'Page not found',
@@ -93,7 +96,15 @@ return [
                 'contact_address' => ['label' => 'Address', 'type' => 'text'],
                 'contact_address_note' => ['label' => 'Address note', 'type' => 'text'],
                 'contact_hours' => ['label' => 'Support hours', 'type' => 'text', 'help' => 'Shown on the contact page and FAQ, e.g. Mon–Sat, 10 AM – 7 PM IST'],
-                'lead_notification_email' => ['label' => 'New-lead notification email', 'type' => 'email', 'help' => 'Every contact-form submission is emailed here. Leave blank to use the contact email above. Needs real MAIL_* settings in .env.'],
+            ],
+        ],
+        'emails' => [
+            'label' => 'Lead emails',
+            'fields' => [
+                'lead_notification_email' => ['label' => 'Send new leads to', 'type' => 'email', 'help' => 'Every contact-form message is emailed here. Leave blank to use the contact email above.'],
+                'lead_auto_reply' => ['label' => 'Automatic reply', 'type' => 'toggle', 'help' => 'Sends the text below to everyone who fills in the form, at most once a day per address.'],
+                'lead_auto_reply_subject' => ['label' => 'Reply subject', 'type' => 'text'],
+                'lead_auto_reply_text' => ['label' => 'Reply text', 'type' => 'textarea'],
             ],
         ],
         'social' => [

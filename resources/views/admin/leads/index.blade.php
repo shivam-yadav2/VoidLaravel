@@ -16,7 +16,7 @@
         @if ($status)
           <input type="hidden" name="status" value="{{ $status }}" />
         @endif
-        <input type="search" name="q" value="{{ $q }}" placeholder="Search name, email, company…" />
+        <input type="search" name="q" value="{{ $q }}" placeholder="Search name, email, phone, company…" />
         <button type="submit" class="adm-btn">Search</button>
       </form>
       <a href="{{ route('admin.leads.export', request()->only('status', 'q')) }}" class="adm-btn">Export CSV</a>
@@ -25,12 +25,10 @@
 
   <div class="adm-tabs">
     @php
-      $tabs = [
-        '' => 'All ('.$counts['all'].')',
-        'new' => 'New ('.$counts['new'].')',
-        'contacted' => 'Contacted ('.$counts['contacted'].')',
-        'archived' => 'Archived ('.$counts['archived'].')',
-      ];
+      $tabs = ['' => 'All ('.$counts['all'].')', 'due' => 'Call today ('.$counts['due'].')'];
+      foreach (\App\Models\Lead::STAGES as $stage => $name) {
+        $tabs[$stage] = $name.' ('.$counts[$stage].')';
+      }
     @endphp
     @foreach ($tabs as $value => $label)
       <a
@@ -47,14 +45,15 @@
     </div>
   @else
     <div class="adm-table-wrap">
-      <table class="adm-table">
+      <table class="adm-table adm-table--stack">
         <thead>
           <tr>
             <th>Name</th>
             <th>Company</th>
             <th>Looking for</th>
             <th>Budget</th>
-            <th>Status</th>
+            <th>Stage</th>
+            <th>Next call</th>
             <th>Received</th>
             <th></th>
           </tr>
@@ -62,19 +61,20 @@
         <tbody>
           @foreach ($leads as $lead)
             <tr class="{{ $lead->isUnread() ? 'is-unread' : '' }}">
-              <td>
+              <td class="is-wide">
                 <a href="{{ route('admin.leads.show', $lead) }}" class="adm-link">
                   @if ($lead->isUnread())<span class="adm-dot" title="Unread"></span>@endif
                   {{ $lead->name }}
                 </a>
-                <div class="adm-muted adm-small">{{ $lead->email }}</div>
+                <div class="adm-muted adm-small">{{ implode(' · ', array_filter([$lead->phone, $lead->email])) }}</div>
               </td>
-              <td>{{ $lead->company ?: '—' }}</td>
-              <td>{{ $lead->kind ?: '—' }}</td>
-              <td>{{ $lead->budget ?: '—' }}</td>
-              <td><span class="adm-badge adm-badge--{{ $lead->status }}">{{ $lead->status }}</span></td>
+              <td class="adm-hide-phone">{{ $lead->company ?: '—' }}</td>
+              <td class="adm-hide-phone">{{ $lead->kind ?: '—' }}</td>
+              <td class="adm-hide-phone">{{ $lead->budget ?: '—' }}</td>
+              <td><span class="adm-badge adm-badge--{{ $lead->status }}">{{ $lead->stageName() }}</span></td>
+              <td data-label="Call" class="adm-small {{ $lead->next_call_on ? '' : 'adm-hide-phone' }} {{ $lead->isCallDue() ? 'adm-due' : 'adm-muted' }}">{{ $lead->next_call_on?->format('d M') ?? '—' }}</td>
               <td class="adm-muted adm-small">{{ $lead->created_at->displayTz()->format('d M Y, H:i') }}</td>
-              <td class="adm-right">
+              <td class="adm-right adm-hide-phone">
                 <a href="{{ route('admin.leads.show', $lead) }}" class="adm-btn adm-btn--sm">View</a>
               </td>
             </tr>

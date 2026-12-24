@@ -20,8 +20,8 @@ from `/admin` without touching code.
   `public/build` is committed, so the server needs no Node
 - three.js, only on the home page. No other frontend library
 - MySQL/MariaDB via XAMPP: host `127.0.0.1`, port `3307`, database `dbvoid`
-- Admin UI: dark sidebar + light content area, dependency-free
-  (`admin.css`, `admin-forms.css`) — never touches the public site's CSS
+- Admin UI: the website's colours and lettering, own files (`admin.css`,
+  `admin-forms.css`), not built by Vite. Menu: `admin/partials/nav.blade.php`
 - Zero new composer dependencies added for any feature in this project,
   including 2FA (hand-rolled RFC 6238 TOTP — see `app/Support/Totp.php`)
 
@@ -150,7 +150,17 @@ clean URLs. Mixing these up was a real bug caught during testing — see
 - **Lead**: contact form submissions. `budget` is validated against
   `Lead::BUDGETS` (allowlist), not free text. If reCAPTCHA is configured
   (see "Integrations"), `g-recaptcha-response` is also required and verified
-  server-side before a lead is created.
+  server-side before a lead is created. `status` is one of `Lead::STAGES`;
+  changing it, the phone or the call date logs a `LeadNote` with `is_event`.
+  Emails (`NewLeadReceived`, and `LeadThanks` to the sender when
+  `lead_auto_reply` is on, at most one a day per address) go out after the
+  response through `defer()`. `LeadThanks` never repeats what the visitor
+  typed, so the form can't be used to send someone else's words.
+- **Website text** (`App\Support\Copy`, `$copy` in every view): originals and
+  field list in `config/copy.php`, edits in `settings` under `copy_*`. Only
+  text that differs from the original is stored.
+- **Pictures**: always store uploads through `App\Support\ImageUpload` (WebP,
+  shrunk, turned upright). GIFs and very large pictures are kept as they came.
 - **Post**: `status` (draft/published) + `published_at`. `scopePublished()` /
   `isLive()` require *both* published status *and* a `published_at` that has
   arrived, so scheduling a future post just works.
@@ -189,8 +199,7 @@ clean URLs. Mixing these up was a real bug caught during testing — see
 - **User**: `role` (`admin` | `editor`, see `User::ROLES`). Admins reach
   everything; editors are blocked (403, via `EnsureAdmin` middleware) from
   Settings, SEO, Users, and Redirects, and those links are hidden from their
-  sidebar entirely (`admin/layout.blade.php` checks `auth()->user()->isAdmin()`
-  before adding the `Site` nav group). `UserController` refuses to delete or
+  sidebar entirely (`admin/partials/nav.blade.php`). `UserController` refuses to delete or
   demote the *last* remaining admin — see `UserRolesTest`.
 
 ## SEO

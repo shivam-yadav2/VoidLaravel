@@ -48,7 +48,7 @@
               </td>
               <td>{{ $post->category?->name ?: '—' }}</td>
               <td>
-                <span class="adm-badge adm-badge--{{ $post->status === 'published' ? 'contacted' : 'archived' }}">{{ $post->status }}</span>
+                <span class="adm-badge adm-badge--{{ $post->status === 'published' ? 'published' : 'archived' }}">{{ $post->status }}</span>
                 @if ($post->status === 'published' && ! $post->isLive())
                   <span class="adm-badge adm-badge--new">scheduled</span>
                 @endif

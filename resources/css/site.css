@@ -1220,6 +1220,9 @@ dd {
     grid-template-columns: 1fr 1fr;
     gap: 20px;
 }
+.g2 .wide {
+    grid-column: 1/-1;
+}
 .chips {
     display: flex;
     flex-wrap: wrap;

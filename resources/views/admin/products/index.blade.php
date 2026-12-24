@@ -42,7 +42,7 @@
               </td>
               <td>{{ $product->category ?: '—' }}</td>
               <td>
-                <span class="adm-badge adm-badge--{{ $product->is_published ? 'contacted' : 'archived' }}">{{ $product->is_published ? 'published' : 'draft' }}</span>
+                <span class="adm-badge adm-badge--{{ $product->is_published ? 'published' : 'archived' }}">{{ $product->is_published ? 'published' : 'draft' }}</span>
                 <span class="adm-badge adm-badge--new">{{ strtolower($product->statusLabel()) }}</span>
                 @if ($product->is_featured)
                   <span class="adm-badge adm-badge--new">featured</span>

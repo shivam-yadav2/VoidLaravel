@@ -109,7 +109,7 @@
           @endif
           <div class="adm-field">
             <input id="featured_image" name="featured_image" type="file" accept="image/*" />
-            <span class="adm-help">Recommended 1200×630px. Max 4 MB.</span>
+            <span class="adm-help">Recommended 1200×630px. Max {{ \App\Support\UploadLimit::human(\App\Support\UploadLimit::fileKb(\App\Support\ImageUpload::MAX_KB)) }}. Pictures are shrunk to WebP for you.</span>
           </div>
           <div class="adm-field">
             <label for="featured_image_alt">Image alt text</label>

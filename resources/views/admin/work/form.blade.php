@@ -156,11 +156,11 @@
           <div class="adm-grid-2">
             <div class="adm-field">
               <label for="color">Background</label>
-              <input id="color" name="color" type="color" style="height: 44px; padding: 4px" value="{{ old('color', $work->color) }}" />
+              <input id="color" name="color" type="color" value="{{ old('color', $work->color) }}" />
             </div>
             <div class="adm-field">
               <label for="ink">Text on it</label>
-              <input id="ink" name="ink" type="color" style="height: 44px; padding: 4px" value="{{ old('ink', $work->ink) }}" />
+              <input id="ink" name="ink" type="color" value="{{ old('ink', $work->ink) }}" />
             </div>
           </div>
           <div class="adm-field">

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Testimonial;
+use App\Support\ImageUpload;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -75,7 +76,7 @@ class TestimonialController extends Controller
 
     private function storePhoto(Request $request): ?string
     {
-        return $request->hasFile('photo') ? $request->file('photo')->store('testimonials', 'public') : null;
+        return $request->hasFile('photo') ? ImageUpload::store($request->file('photo'), 'testimonials', 256) : null;
     }
 
     /**

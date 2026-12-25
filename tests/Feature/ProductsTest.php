@@ -167,7 +167,9 @@ class ProductsTest extends TestCase
     private function menu(): array
     {
         preg_match('#<nav id="nav".*?</nav>#s', $this->get('/')->assertOk()->getContent(), $nav);
-        preg_match_all('#<a [^>]*>([^<]+)</a>#', $nav[0], $links);
+        // "Start a project" is a button that only the phone menu shows.
+        $this->assertStringContainsString('class="ask-link"', $nav[0]);
+        preg_match_all('#<a (?!class="ask-link")[^>]*>([^<]+)</a>#', $nav[0], $links);
 
         return $links[1];
     }

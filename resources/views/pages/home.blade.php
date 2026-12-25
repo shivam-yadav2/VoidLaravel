@@ -2,7 +2,7 @@
 
 @push('head')
   <link rel="preload" as="image" href="{{ asset('site/img/lane.webp') }}" media="(orientation: landscape)" fetchpriority="high" />
-  <link rel="preload" as="image" href="{{ asset('site/img/lane-tall.webp') }}" media="(orientation: portrait)" fetchpriority="high" />
+  <link rel="preload" as="image" href="{{ asset('site/img/lane-phone.webp') }}" media="(orientation: portrait)" fetchpriority="high" />
 @endpush
 
 @section('content')
@@ -12,52 +12,59 @@
     <div class="stage">
       <canvas id="gl" role="img" aria-label="A 3D market lane of painted shopfronts. Each shop shows one website."></canvas>
       <picture id="still">
-        <source srcset="{{ asset('site/img/lane-tall.webp') }}" media="(orientation: portrait)" />
+        <source srcset="{{ asset('site/img/lane-phone.webp') }}" media="(orientation: portrait)" />
         <img src="{{ asset('site/img/lane.webp') }}" alt="A 3D market lane of painted shopfronts, with the Voidlayer studio first" />
       </picture>
 
-      <div id="hero">
-        <h1>{{ $copy->home_title }}</h1>
-        <p>{{ $copy->home_text }}</p>
-        <div class="row">
-          <a class="btn y" id="walk" href="{{ route('work.index') }}">{{ $copy->home_walk }}</a>
-          <a class="btn o" href="{{ route('contact') }}">Start a project</a>
-        </div>
-      </div>
-
-      <div id="card">
-        @foreach ($stops as $i => $work)
-          <article data-stop="{{ $i }}" hidden>
-            <small>{{ $work->trade }}</small>
-            <h2 style="{{ $work->fontStyle() }}">{{ $work->signName() }}</h2>
-            <p>{{ $work->line }}</p>
-            <a class="btn y" href="{{ route('work.show', $work) }}">Go inside</a>
-          </article>
-        @endforeach
-      </div>
-
-      {{-- The empty shop. Without JavaScript this is a normal form that opens
-           the contact page with the shop's details filled in. --}}
-      <form id="own" action="{{ route('contact') }}" method="GET">
-        <h2>{{ $copy->home_own_title }}</h2>
-        <label for="own-name">Shop name<input id="own-name" name="company" maxlength="18" placeholder="Your shop here" autocomplete="off" /></label>
-        <label for="own-trade">What you sell
-          <select id="own-trade" name="trade">
-            @foreach (config('lane.trades') as $trade => $idea)
-              <option data-idea="{{ $idea }}">{{ $trade }}</option>
-            @endforeach
-          </select>
-        </label>
-        <fieldset>
-          <legend>Wall paint</legend>
-          <div id="own-paint">
-            @foreach (['#ff5a36' => 'Brick red', '#2f4bd8' => 'Neel blue', '#ffc21a' => 'Haldi yellow', '#e0206f' => 'Rani pink', '#149c7a' => 'Parrot green', '#ffffff' => 'Limewash white'] as $hex => $name)
-              <button type="button" aria-label="{{ $name }}" title="{{ $name }}" data-c="{{ $hex }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}"><i style="--c:{{ $hex }}"></i></button>
-            @endforeach
+      {{-- On a phone these are slides you swipe through, one for each shop
+           (see "the lane on a phone" in site.css and home.js). On a wider
+           screen this wrapper does nothing. --}}
+      <div id="slides">
+        <div id="hero">
+          <h1>{{ $copy->home_title }}</h1>
+          <div class="dock">
+            <p>{{ $copy->home_text }}</p>
+            <div class="row">
+              <a class="btn y" id="walk" href="{{ route('work.index') }}">{{ $copy->home_walk }}</a>
+              <a class="btn o" href="{{ route('contact') }}">Start a project</a>
+            </div>
           </div>
-        </fieldset>
-        <button class="btn y" type="submit">{{ $copy->home_own_button }}</button>
-      </form>
+        </div>
+
+        <div id="card">
+          @foreach ($stops as $i => $work)
+            <article data-stop="{{ $i }}" style="--c:{{ $lane['shops'][$i]['color'] }};--t:{{ $lane['shops'][$i]['ink'] }}" hidden>
+              <small>{{ $work->trade }}</small>
+              <h2 style="{{ $work->fontStyle() }}">{{ $work->signName() }}</h2>
+              <p>{{ $work->line }}</p>
+              <a class="btn y" href="{{ route('work.show', $work) }}">Go inside</a>
+            </article>
+          @endforeach
+        </div>
+
+        {{-- The empty shop. Without JavaScript this is a normal form that opens
+             the contact page with the shop's details filled in. --}}
+        <form id="own" action="{{ route('contact') }}" method="GET">
+          <h2>{{ $copy->home_own_title }}</h2>
+          <label for="own-name">Shop name<input id="own-name" name="company" maxlength="18" placeholder="Your shop here" autocomplete="off" /></label>
+          <label for="own-trade">What you sell
+            <select id="own-trade" name="trade">
+              @foreach (config('lane.trades') as $trade => $idea)
+                <option data-idea="{{ $idea }}">{{ $trade }}</option>
+              @endforeach
+            </select>
+          </label>
+          <fieldset>
+            <legend>Wall paint</legend>
+            <div id="own-paint">
+              @foreach (['#ff5a36' => 'Brick red', '#2f4bd8' => 'Neel blue', '#ffc21a' => 'Haldi yellow', '#e0206f' => 'Rani pink', '#149c7a' => 'Parrot green', '#ffffff' => 'Limewash white'] as $hex => $name)
+                <button type="button" aria-label="{{ $name }}" title="{{ $name }}" data-c="{{ $hex }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}"><i style="--c:{{ $hex }}"></i></button>
+              @endforeach
+            </div>
+          </fieldset>
+          <button class="btn y" type="submit">{{ $copy->home_own_button }}</button>
+        </form>
+      </div>
 
       <div id="clock"><span id="hour">{{ $lane['shops'][0]['hour'] }}</span><button type="button" id="lights" aria-pressed="false"><i></i><span>Night</span></button></div>
 
@@ -82,11 +89,13 @@
         <h2 id="lh">{{ $copy->home_layers_title }}</h2>
         <div id="lay">
           @foreach ($copy->list('layers') as $i => $layer)
-            <button type="button" aria-expanded="false" aria-controls="lb{{ $i }}">{{ $layer['short'] }}<span>{{ strtolower($layer['sign']) }}</span></button>
-            <div class="bd" id="lb{{ $i }}"><div>
-              <p>{{ $layer['text'] }}</p>
-              <ul>@foreach ($layer['points'] as $point)<li>{{ $point }}</li>@endforeach</ul>
-            </div></div>
+            <div class="ly">
+              <button type="button" aria-expanded="false" aria-controls="lb{{ $i }}">{{ $layer['short'] }}<span>{{ strtolower($layer['sign']) }}</span></button>
+              <div class="bd" id="lb{{ $i }}"><div>
+                <p>{{ $layer['text'] }}</p>
+                <ul>@foreach ($layer['points'] as $point)<li>{{ $point }}</li>@endforeach</ul>
+              </div></div>
+            </div>
           @endforeach
         </div>
       </div>

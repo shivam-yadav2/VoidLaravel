@@ -7,6 +7,7 @@
     @foreach ($menu as $link)
       <a href="{{ $link['url'] }}" @if ($link['active']) aria-current="page" @endif>{{ $link['label'] }}</a>
     @endforeach
+    <a class="ask-link" href="{{ route('contact') }}">Start a project</a>
   </nav>
   <a class="btn y" href="{{ route('contact') }}">Start a project</a>
   <button type="button" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="nav"><i></i><i></i></button>

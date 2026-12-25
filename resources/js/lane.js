@@ -651,7 +651,10 @@ export function lane(canvas, { shops: SHOPS, base, version, onStop, onOpen }) {
         H0 = 1,
         run = true,
         last = 0,
-        stop = -1;
+        stop = -1,
+        held = -9,
+        spin = 0,
+        now = 0;
     const api = {
         set: (v) => {
             pos = v;
@@ -661,9 +664,8 @@ export function lane(canvas, { shops: SHOPS, base, version, onStop, onOpen }) {
             force = v;
             return force;
         },
-        get night() {
-            return nk;
-        },
+        /** Is it evening, or on its way? (The light itself fades in.) */
+        dark: false,
         onprogress: (f) => {
             onP = f;
             progress();
@@ -676,6 +678,27 @@ export function lane(canvas, { shops: SHOPS, base, version, onStop, onOpen }) {
             } else if (!v) {
                 run = false;
                 shops.forEach((o) => video(o, false));
+            }
+        },
+        // Set on an upright phone: heights in pixels of the title, and of the
+        // panels under the first shop, the others and the empty one.
+        phone: null,
+        pace: 0,
+        // the kite follows a finger, and loops when it is tapped
+        fly: (x, y) => {
+            const r = canvas.getBoundingClientRect();
+            px = cl((x - r.left) / r.width);
+            py = cl((y - r.top) / r.height, 0.06, 0.8);
+            held = now;
+        },
+        tap: (x, y) => {
+            const r = canvas.getBoundingClientRect(),
+                k = api.proj(...mine.position.toArray());
+            if (Math.hypot(x - r.left - k[0], y - r.top - k[1]) < 44) spin = 1;
+            else {
+                const i = pick({ clientX: x, clientY: y });
+                held = now;
+                if (i >= 0) onOpen(i, Math.abs(i - cur) < 0.4);
             }
         },
         resize,
@@ -732,8 +755,30 @@ export function lane(canvas, { shops: SHOPS, base, version, onStop, onOpen }) {
         const i = pick(e);
         if (i >= 0) onOpen(i, Math.abs(i - cur) < 0.4);
     });
+    /**
+     * Upright phone: fit the shop into the space between the title and the panel
+     * below it. Returns the height of the view in metres and its middle.
+     */
+    function frameShop(ph, hero, end) {
+        const spot = (top, bottom, roof, wide) => {
+            const free = Math.max(60, H0 - top - bottom),
+                need = (roof + 0.35) / free,
+                k = cl(need, wide / W0, 11 / W0), // metres in one pixel
+                H = H0 * k;
+            // On a short screen the roof stays and the panel covers the doorstep.
+            return { H, y: need > k ? roof + top * k - H / 2 : H / 2 - 0.35 - bottom * k };
+        };
+        const a = spot(ph.title + 6, ph.hero, 8.7, 6.9),
+            b = spot(0, ph.dock, 7.5, 6.5),
+            c = spot(0, ph.own, 6.6, 6.3),
+            v = (key) => mix(mix(b[key], c[key], end), a[key], hero);
+        return { H: v('H'), y: v('y') };
+    }
     function frame(t, dt) {
-        const k = still ? 1 : 1 - Math.exp(-dt * 5.5);
+        const ph = api.phone,
+            k = still ? 1 : 1 - Math.exp(-dt * (ph ? api.pace || 18 : 5.5)),
+            from = cur;
+        now = t;
         cur += (pos - cur) * k;
         const near = Math.round(cl(cur, 0, N - 1)),
             f = cur - Math.round(cur),
@@ -745,15 +790,21 @@ export function lane(canvas, { shops: SHOPS, base, version, onStop, onOpen }) {
         let H = tall ? Math.max(mix(6.7, 7.8, hero) / a, 8.4) : 8.05 + 1.3 * Math.min(1, mv);
         if (!tall) H = Math.max(H, 9.4 / a + 0);
         if (!tall) H = mix(H, Math.max(8.5, 15.4 / a), hero * hero * (3 - 2 * hero));
+        const fit = ph && frameShop(ph, ss(0, 1, hero), ss(0, 1, end));
+        if (fit) H = fit.H;
         const D = H / 2 / Math.tan((18 * Math.PI) / 180);
         let x = cur * W;
         if (!tall) {
             x += mix(0, -4.35, ss(0, 1, hero));
             x += mix(0, -2.3 * Math.min(1, a / 1.6), ss(0, 1, end));
         }
-        const g = tall ? 1.5 : 0.0,
-            yl = tall ? H * 0.5 - mix(H * 0.305, 1.15, ss(0, 1, hero)) : H * 0.5 - 1.12;
-        vx += ((pos - cur) * 1.1 - vx) * k;
+        const yl = fit
+            ? fit.y
+            : tall
+              ? H * 0.5 - mix(H * 0.305, 1.15, ss(0, 1, hero))
+              : H * 0.5 - 1.12;
+        if (ph) vx += (((cur - from) / Math.max(dt, 0.008)) * 0.22 - vx) * (1 - Math.exp(-dt * 7));
+        else vx += ((pos - cur) * 1.1 - vx) * k;
         cam.position.set(x - cl(vx, -1.4, 1.4) * 1.2, mix(2.2, yl, 0.6), D);
         cam.lookAt(x + cl(vx, -1.4, 1.4) * 0.5, yl, 0);
         cam.updateMatrixWorld();
@@ -762,6 +813,7 @@ export function lane(canvas, { shops: SHOPS, base, version, onStop, onOpen }) {
         const tm = cl(cur / (N - 1)),
             evening = force == null ? tm > 0.45 : force > 0 || nk > 0.01;
         let nw = force == null ? ss(0.62, 0.86, tm) : force;
+        api.dark = nw > 0.5;
         if (evening) {
             const seen = shops.filter((o) => Math.abs(o.x - x) < W * reach);
             seen.forEach(loadNight);
@@ -809,18 +861,40 @@ export function lane(canvas, { shops: SHOPS, base, version, onStop, onOpen }) {
             E.want0 = null;
         }
         // kite: chases the pointer, but only through the upper part of the view
+        if (ph && t - held > 2.4) {
+            // left alone, it waits beside the title, or over the roof
+            px = mix(0.14, 0.9, hero);
+            py = mix(0.1, 0.16, hero);
+        }
         const hw = (H * a) / 2,
-            tx = x + (px - 0.5) * 2 * hw * 0.92,
-            ty = yl + (0.5 - (tall ? mix(Math.min(py, 0.3), 0.47, hero) : Math.min(py, 0.42))) * H * 0.92,
-            z = 2.6;
-        kx += (tx - kx) * (1 - Math.exp(-dt * 2.1));
-        ky += (ty - ky) * (1 - Math.exp(-dt * 2.1));
+            tx = x + (px - 0.5) * 2 * hw * (ph ? 0.84 : 0.92),
+            ty =
+                yl +
+                (0.5 -
+                    (ph
+                        ? py
+                        : tall
+                          ? mix(Math.min(py, 0.3), 0.47, hero)
+                          : Math.min(py, 0.42))) *
+                    H *
+                    (ph ? 0.86 : 0.92),
+            z = 2.6,
+            chase = 1 - Math.exp(-dt * (ph ? 5 : 2.1));
+        kx += (tx - kx) * chase;
+        ky += (ty - ky) * chase;
+        mine.scale.setScalar(ph ? 0.4 : 0.5);
+        spin = Math.max(0, spin - dt * 1.1);
         const dx = tx - kx;
         mine.position.set(kx + Math.sin(t * 0.9) * 0.18, ky + Math.sin(t * 1.4) * 0.12, z);
         mine.rotation.set(0.25, 0, cl(-dx * 0.22, -0.9, 0.9) + Math.sin(t * 1.1) * 0.13);
+        if (spin) {
+            const s = spin * spin * (3 - 2 * spin);
+            mine.rotation.z += s * Math.PI * 4;
+            mine.position.y += Math.sin(s * Math.PI) * 0.7;
+        }
         const p = sg.attributes.position,
-            ex = x - hw * 1.02,
-            ey = yl - H * 0.2,
+            ex = ph ? x + mix(-1.1, 1.1, ss(0.3, 0.7, hero)) * hw : x - hw * 1.02,
+            ey = ph ? ky - H * 0.2 : yl - H * 0.2,
             ez = 4;
         for (let i = 0; i < SN; i++) {
             const s = i / (SN - 1);

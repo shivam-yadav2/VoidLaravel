@@ -129,7 +129,7 @@ clean URLs. Mixing these up was a real bug caught during testing — see
 
 - `SiteController::home` prints `Lane::data()` as JSON: our own shop, every
   published Work that has a `shop`, then the empty shop. Order is `sort_order`.
-- First paint is a still picture (`public/site/img/lane.webp`, `lane-tall.webp`)
+- First paint is a still picture (`public/site/img/lane.webp`, `lane-phone.webp`)
   with the real text over it. After `load`, `home.js` imports `lane.js`, which
   takes the picture's place. No WebGL, data saver or an error: the picture and
   normal links stay (`#lane.flat`).
@@ -138,6 +138,11 @@ clean URLs. Mixing these up was a real bug caught during testing — see
   come first, sharp ones after on big screens, night ones only towards evening.
 - **The painted sign is part of the model.** Renaming a project does not rename
   its shop. A new shop needs a new model plus an entry in `config/lane.php`.
+- **Upright phones walk sideways.** `#slides` is a scroll-snap row over the 3D,
+  one slide per shop (hero, projects, empty shop), and `home.js` moves the camera
+  with its `scrollLeft`. `measure()` tells `lane.js` how much screen the title
+  and panels take (`api.phone`), so the shop always fits between them. The six
+  layers are swipe cards there too. Wider screens still walk by scrolling.
 - `'wasm-unsafe-eval'` in the CSP is for the model decoder.
 
 ## Content model

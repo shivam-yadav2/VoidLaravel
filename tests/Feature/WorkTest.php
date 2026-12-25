@@ -69,6 +69,8 @@ class WorkTest extends TestCase
         $lane = $this->lane();
         $this->assertSame(['void', 'bridal', 'cake', 'jewel', 'resto', 'tooth', 'salon', 'perf', 'empty'], array_column($lane['shops'], 'shop'));
         $this->assertSame(config('lane.hours'), array_column($lane['shops'], 'hour'));
+        // On a phone every shop is a slide: ours, one per project, the empty one.
+        $this->assertSame(count($lane['shops']) - 2, substr_count($this->get('/')->getContent(), 'data-stop='));
         $this->assertSame(route('work.show', 'phera'), $lane['shops'][1]['url']);
         $this->assertStringEndsWith('/site/video/bridal_m.mp4', $lane['shops'][1]['video']);
 

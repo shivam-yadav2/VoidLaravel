@@ -11,8 +11,8 @@ class Menu
     public static function links(): array
     {
         return [
-            self::link('Work', route('work.index'), 'work.*'),
             self::link('Services', route('services'), 'services'),
+            ...app(SiteConfig::class)->show_work ? [self::link('Work', route('work.index'), 'work.*')] : [],
             ...self::products(),
             self::link('About', route('about'), 'about'),
             self::link('Journal', route('blog.index'), 'blog.*'),

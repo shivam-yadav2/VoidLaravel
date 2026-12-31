@@ -6,8 +6,6 @@
     <meta name="robots" content="noindex, nofollow" />
     <link rel="icon" href="{{ asset('site/img/mark.svg') }}" />
     <title>@yield('title', 'Admin') · {{ $site->site_name }}</title>
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400..700&family=Bungee&display=swap" />
     {{-- Not built by Vite, so the file's own mtime tells browsers it changed. --}}
     <link rel="stylesheet" href="{{ asset('assets/css/admin.css') }}?v={{ @filemtime(public_path('assets/css/admin.css')) }}" />
     <link rel="stylesheet" href="{{ asset('assets/css/admin-forms.css') }}?v={{ @filemtime(public_path('assets/css/admin-forms.css')) }}" />
@@ -32,7 +30,6 @@
           <img src="{{ asset('site/img/mark.svg') }}" alt="" />
           <span>{{ $site->site_name }}</span>
         </a>
-        <div class="adm-awning" aria-hidden="true"></div>
 
         @include('admin.partials.nav')
 

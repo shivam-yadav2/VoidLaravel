@@ -4,79 +4,48 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Post;
+use App\Support\Article;
 use App\Support\Draft;
 use App\Support\Like;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use App\Support\Schema;
+use App\Support\Seo;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 class BlogController extends Controller
 {
+    private const PER_PAGE = 9;
+
     public function index(Request $request): View
     {
         $q = str((string) $request->query('q'))->squish()->limit(100, '')->toString();
 
-        $posts = Post::published()
-            ->with(['category', 'author'])
-            ->when($q !== '', function ($query) use ($q) {
-                $query->where(function ($inner) use ($q) {
-                    $inner->where('title', 'like', Like::contains($q))
-                        ->orWhere('excerpt', 'like', Like::contains($q));
-                });
-            })
-            ->latest('published_at')
-            ->paginate(9)
-            ->withQueryString();
+        $found = Post::published()->when($q !== '', fn (Builder $query) => $query->where(function (Builder $any) use ($q) {
+            foreach (['title', 'short_title', 'standfirst', 'excerpt'] as $column) {
+                $any->orWhere($column, 'like', Like::contains($q));
+            }
+        }));
 
-        $this->abortIfPastLastPage($posts);
-
-        return view('pages.blog.index', [
-            'posts' => $posts,
-            'categories' => $this->categories(),
-            'activeCategory' => null,
-            'q' => $q,
-            'seo' => [
-                'key' => 'blog.index',
-                'title' => 'Journal',
-                'description' => 'Notes on custom software, ERP & HRMS, automation and shipping products, written by the Void Layer team.',
-                'canonical' => $this->canonical(route('blog.index'), $posts),
-                // Search result pages are thin, near-infinite duplicates.
-                'noindex' => $q !== '',
-                'breadcrumbs' => [['Home', route('home')], ['Journal', route('blog.index')]],
-            ],
-        ]);
+        // Search result pages are thin, near-infinite duplicates.
+        return $this->list($found, Seo::page('blog.index', ['noindex' => $q !== '']), q: $q);
     }
 
-    public function category(Request $request, Category $category): View
+    public function category(Category $category): View
     {
-        $posts = Post::published()
-            ->with(['category', 'author'])
-            ->where('category_id', $category->id)
-            ->latest('published_at')
-            ->paginate(9)
-            ->withQueryString();
+        $url = route('blog.category', $category);
 
-        $this->abortIfPastLastPage($posts);
-
-        return view('pages.blog.index', [
-            'posts' => $posts,
-            'categories' => $this->categories(),
-            'activeCategory' => $category,
-            'q' => null,
-            'seo' => [
-                'title' => $category->name.', Journal',
-                'description' => $category->description ?: "Articles filed under {$category->name} from the Void Layer team.",
-                'canonical' => $this->canonical(route('blog.category', $category), $posts),
-                // An empty category is a thin page; keep it reachable but
-                // out of the index until it has something in it.
-                'noindex' => $posts->total() === 0,
-                'breadcrumbs' => [
-                    ['Home', route('home')],
-                    ['Journal', route('blog.index')],
-                    [$category->name, route('blog.category', $category)],
-                ],
-            ],
-        ]);
+        return $this->list($category->posts()->published()->getQuery(), [
+            'key' => $category->seoKey(),
+            'title' => $category->name.', Journal',
+            'description' => $category->description ?: "Plain guides about {$category->name}: what these systems do, what to look for and where to begin. From the Voidlayer team.",
+            'image' => asset(config('seo.pages')['blog.index']['image']),
+            'canonical' => $url,
+            // An empty topic is a thin page: reachable, but out of the index until it has a post.
+            'noindex' => ! $category->isLive(),
+            'breadcrumbs' => [['Home', route('home')], ['Journal', route('blog.index')], [$category->name, $url]],
+        ], $category);
     }
 
     public function show(Request $request, Post $post): View
@@ -86,89 +55,81 @@ class BlogController extends Controller
         // Count a view at most once per session per post.
         $seen = $request->session()->get('viewed_posts', []);
         if ($post->isLive() && ! in_array($post->id, $seen, true)) {
-            $post->increment('views');
+            Post::withoutTimestamps(fn () => $post->increment('views'));
             $request->session()->put('viewed_posts', [...$seen, $post->id]);
         }
 
-        $related = Post::published()
-            ->where('id', '!=', $post->id)
-            ->when($post->category_id, fn ($q) => $q->where('category_id', $post->category_id))
-            ->latest('published_at')
-            ->take(3)
-            ->get();
-
-        // Backfill with any recent posts when the category is thin.
-        if ($related->count() < 3) {
-            $related = $related->concat(
-                Post::published()
-                    ->where('id', '!=', $post->id)
-                    ->whereNotIn('id', $related->pluck('id'))
-                    ->latest('published_at')
-                    ->take(3 - $related->count())
-                    ->get()
-            );
-        }
-
         $post->load(['category', 'author']);
-
-        $breadcrumbs = [['Home', route('home')], ['Journal', route('blog.index')]];
-        if ($post->category) {
-            $breadcrumbs[] = [$post->category->name, route('blog.category', $post->category)];
-        }
-        $breadcrumbs[] = [$post->title, route('blog.show', $post)];
+        $url = route('blog.show', $post);
+        $image = url($post->coverUrl());
 
         return view('pages.blog.show', [
             'post' => $post,
-            'related' => $related,
+            'article' => Article::read($post->content),
+            // Same topic first, then the newest.
+            'related' => Post::published()->whereKeyNot($post->id)
+                ->orderByRaw('category_id = ? desc', [$post->category_id ?? 0])
+                ->latest('published_at')->take(3)->get(),
             'seo' => [
+                'key' => $post->seoKey(),
                 'title' => $post->metaTitle(),
                 'description' => $post->metaDescription(),
-                'image' => $post->imageUrl() ? url($post->imageUrl()) : null,
+                'image' => $image,
                 'type' => 'article',
                 'published_time' => $post->published_at?->toIso8601String(),
                 'modified_time' => $post->updated_at?->toIso8601String(),
-                'author' => $post->author?->name,
-                'breadcrumbs' => $breadcrumbs,
-                'jsonld' => [
+                'breadcrumbs' => array_values(array_filter([
+                    ['Home', route('home')],
+                    ['Journal', route('blog.index')],
+                    $post->category ? [$post->category->name, route('blog.category', $post->category)] : null,
+                    [$post->heading(), $url],
+                ])),
+                'jsonld' => Schema::clean([
                     '@type' => 'BlogPosting',
                     'headline' => $post->title,
                     'description' => $post->metaDescription(),
-                    'image' => $post->imageUrl() ? url($post->imageUrl()) : asset('assets/img/void_logo.png'),
+                    'image' => $image,
                     'datePublished' => $post->published_at?->toIso8601String(),
                     'dateModified' => $post->updated_at?->toIso8601String(),
-                    'author' => $post->author
-                        ? ['@type' => 'Person', 'name' => $post->author->name]
-                        : ['@id' => url('/').'#organization'],
-                    'publisher' => ['@id' => url('/').'#organization'],
-                    'mainEntityOfPage' => [
-                        '@type' => 'WebPage',
-                        '@id' => route('blog.show', $post),
-                    ],
-                ],
+                    'articleSection' => $post->category?->name,
+                    'wordCount' => str_word_count(strip_tags((string) $post->content)),
+                    'inLanguage' => 'en-IN',
+                    'author' => $post->author ? ['@type' => 'Person', 'name' => $post->author->name, 'url' => route('about')] : ['@id' => Schema::businessId()],
+                    'publisher' => ['@id' => Schema::businessId()],
+                    'mainEntityOfPage' => $url,
+                ]),
             ],
         ]);
     }
 
-    private function categories()
+    /** New posts for feed readers. */
+    public function feed(): Response
     {
-        return Category::withCount(['posts' => fn ($q) => $q->published()])->orderBy('name')->get();
+        return response()
+            ->view('feed', ['posts' => Post::published()->with('category')->latest('published_at')->take(20)->get()])
+            ->header('Content-Type', 'application/rss+xml; charset=UTF-8');
     }
 
-    /**
-     * `?page=99` past the end used to render an empty 200 page — a soft 404
-     * that search engines happily index.
-     */
-    private function abortIfPastLastPage(LengthAwarePaginator $posts): void
+    private function list(Builder $found, array $seo, ?Category $topic = null, string $q = ''): View
     {
+        $posts = $found->latest('published_at')->paginate(self::PER_PAGE)->withQueryString();
+
+        // "?page=99" past the end is a 404, not an empty page that gets indexed.
         abort_if($posts->currentPage() > max(1, $posts->lastPage()), 404);
-    }
 
-    /**
-     * Page 2+ is its own canonical URL (pointing it at page 1 tells search
-     * engines to drop every post that only appears on later pages).
-     */
-    private function canonical(string $base, LengthAwarePaginator $posts): string
-    {
-        return $posts->currentPage() > 1 ? $base.'?page='.$posts->currentPage() : $base;
+        // Page 2 and later are pages of their own: pointing them at page 1 would
+        // drop every post that is only listed there.
+        if ($posts->currentPage() > 1) {
+            $seo['canonical'] .= '?page='.$posts->currentPage();
+            $seo['title'] .= ', page '.$posts->currentPage();
+        }
+
+        return view('pages.blog.index', [
+            'posts' => $posts,
+            'topics' => Category::whereHas('posts', fn ($query) => $query->published())->orderBy('id')->get(),
+            'topic' => $topic,
+            'q' => $q,
+            'seo' => $seo,
+        ]);
     }
 }

@@ -1,6 +1,10 @@
 {
+  "_core-BnB2GMHT.js": {
+    "file": "assets/core-BnB2GMHT.js",
+    "name": "core"
+  },
   "resources/css/site.css": {
-    "file": "assets/site-o1Qy4hIX.css",
+    "file": "assets/site-kqw8Ah_V.css",
     "src": "resources/css/site.css",
     "isEntry": true,
     "name": "site",
@@ -8,25 +12,76 @@
       "site.css"
     ]
   },
+  "resources/js/about.js": {
+    "file": "assets/about-DToHfSNe.js",
+    "name": "about",
+    "src": "resources/js/about.js",
+    "isEntry": true,
+    "imports": [
+      "_core-BnB2GMHT.js"
+    ]
+  },
+  "resources/js/contact.js": {
+    "file": "assets/contact-CHucUcAJ.js",
+    "name": "contact",
+    "src": "resources/js/contact.js",
+    "isEntry": true,
+    "imports": [
+      "_core-BnB2GMHT.js"
+    ]
+  },
   "resources/js/home.js": {
-    "file": "assets/home-CmawQ_vr.js",
+    "file": "assets/home-CKFfclcG.js",
     "name": "home",
     "src": "resources/js/home.js",
     "isEntry": true,
-    "dynamicImports": [
-      "resources/js/lane.js"
+    "imports": [
+      "_core-BnB2GMHT.js"
     ]
   },
-  "resources/js/lane.js": {
-    "file": "assets/lane-BJ3P3vh2.js",
-    "name": "lane",
-    "src": "resources/js/lane.js",
-    "isDynamicEntry": true
+  "resources/js/journal.js": {
+    "file": "assets/journal-BfQvJbyX.js",
+    "name": "journal",
+    "src": "resources/js/journal.js",
+    "isEntry": true,
+    "imports": [
+      "_core-BnB2GMHT.js"
+    ]
+  },
+  "resources/js/read.js": {
+    "file": "assets/read-CokGlinu.js",
+    "name": "read",
+    "src": "resources/js/read.js",
+    "isEntry": true,
+    "imports": [
+      "_core-BnB2GMHT.js"
+    ]
+  },
+  "resources/js/services.js": {
+    "file": "assets/services-DU78cfQ4.js",
+    "name": "services",
+    "src": "resources/js/services.js",
+    "isEntry": true,
+    "imports": [
+      "_core-BnB2GMHT.js"
+    ]
   },
   "resources/js/site.js": {
-    "file": "assets/site-DD4DHcl6.js",
+    "file": "assets/site-nrVF5b1_.js",
     "name": "site",
     "src": "resources/js/site.js",
-    "isEntry": true
+    "isEntry": true,
+    "imports": [
+      "_core-BnB2GMHT.js"
+    ]
+  },
+  "resources/js/solaros.js": {
+    "file": "assets/solaros-7LzbmcE5.js",
+    "name": "solaros",
+    "src": "resources/js/solaros.js",
+    "isEntry": true,
+    "imports": [
+      "_core-BnB2GMHT.js"
+    ]
   }
 }

@@ -6,12 +6,10 @@ import laravel from 'laravel-vite-plugin';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/site.css', 'resources/js/site.js', 'resources/js/home.js'],
+            input: ['resources/css/site.css', ...['site', 'home', 'services', 'solaros', 'about', 'journal', 'read', 'contact'].map((page) => `resources/js/${page}.js`)],
             refresh: true,
         }),
     ],
-    // three.js alone is about 600 kB (160 kB sent); it is only fetched on the home page.
-    build: { chunkSizeWarningLimit: 700 },
     server: {
         watch: {
             ignored: ['**/storage/framework/views/**'],

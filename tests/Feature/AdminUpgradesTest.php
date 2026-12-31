@@ -39,18 +39,18 @@ class AdminUpgradesTest extends TestCase
         $this->actingAs($editor)->put('/admin/text/home', ['copy' => [
             'home_title' => 'We build <shops> online.', 'stages_0_title' => 'First we talk',
         ]])->assertSessionHasNoErrors();
-        $this->get('/')->assertSee('We build <shops> online.')->assertSee('First we talk')->assertDontSee('Websites people walk into.')
-            ->assertSee('Walk down the lane');
+        $this->get('/')->assertSee('We build <shops> online.')->assertSee('First we talk')->assertDontSee('Good all the way down.')
+            ->assertSee('Never made twice.');
 
-        $this->actingAs($editor)->put('/admin/text/services', ['copy' => ['layers_1_points' => "One\r\n\r\nTwo", 'home_title' => 'Not from this tab']]);
-        $this->get('/services')->assertSee('<li>One</li><li>Two</li>', false)->assertSee('First we talk');
+        $this->actingAs($editor)->put('/admin/text/services', ['copy' => ['services_1_points' => "One\r\n\r\nTwo", 'home_title' => 'Not from this tab']]);
+        $this->get('/services')->assertSee('<li>One</li><li>Two</li>', false);
         $this->get('/')->assertSee('We build <shops> online.');
 
         $this->actingAs($editor)->put('/admin/text/solaros', ['copy' => ['solaros_faq' => 'Is it fast? | Yes.']]);
         $this->get('/products/solaros')->assertSee('<summary>Is it fast?</summary><p>Yes.</p>', false);
 
         $this->actingAs($editor)->put('/admin/text/home', ['copy' => ['home_title' => '']]);
-        $this->get('/')->assertSee('Websites people walk into.')->assertSee('Discovery and scope');
+        $this->get('/')->assertSee('Good all the way down.');
     }
 
     public function test_every_text_tab_opens_and_unknown_ones_404(): void

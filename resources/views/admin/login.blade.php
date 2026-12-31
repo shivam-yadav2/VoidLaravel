@@ -6,8 +6,8 @@
   <div class="adm-login">
     <div class="adm-login__card">
       <img src="{{ asset('site/img/mark.svg') }}" alt="{{ $site->site_name }}" class="adm-login__logo" />
-      <h1>Open the shop</h1>
-      <p class="adm-login__sub">Sign in to manage the website and its leads.</p>
+      <h1>Sign in</h1>
+      <p class="adm-login__sub">Manage the website and its leads.</p>
 
       <form method="POST" action="{{ route('login.attempt') }}">
         @csrf

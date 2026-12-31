@@ -1,42 +1,18 @@
-<footer class="foot">
-  <div class="in">
-    <div class="cta">
-      <h2>{{ $copy->footer_title }}</h2>
-      <a class="btn y" href="{{ route('contact') }}">Start a project</a>
-    </div>
-    <div class="cols">
-      <div>
-        <h3>Visit</h3>
-        <address>{{ $site->contact_address }}<br />{{ $site->contact_hours }}</address>
-      </div>
-      <div>
-        <h3>Talk</h3>
-        <a href="mailto:{{ $site->contact_email }}">{{ $site->contact_email }}</a>
-        @if ($site->has('contact_phone'))
-          <a href="{{ $site->social_whatsapp ?: 'tel:'.$site->contact_phone_link }}">{{ $site->contact_phone }}</a>
-        @endif
-      </div>
-      <div>
-        <h3>Look around</h3>
-        @foreach ($menu as $link)
-          <a href="{{ $link['url'] }}">{{ $link['label'] }}</a>
-        @endforeach
-      </div>
-      <div>
-        <h3>Follow</h3>
-        @foreach (['social_instagram' => 'Instagram', 'social_linkedin' => 'LinkedIn', 'social_facebook' => 'Facebook', 'social_twitter' => 'X'] as $key => $label)
-          @if ($site->has($key))
-            <a href="{{ $site->$key }}" target="_blank" rel="noopener noreferrer">{{ $label }}</a>
-          @endif
-        @endforeach
-      </div>
-    </div>
-  </div>
-  <p class="sign" aria-hidden="true">VOIDLAYER</p>
-  <div class="in legal">
-    <span>&copy; {{ date('Y') }} {{ $site->site_name }}. {{ $copy->footer_note }}</span>
-    @foreach ($footerPages as $footerPage)
-      <a href="{{ route('page.show', $footerPage) }}">{{ $footerPage->title }}</a>
+<footer><div class="in">
+  <a class="logo" href="{{ route('home') }}" aria-label="Voidlayer, home">@include('partials.logo')</a>
+  <ul>
+    @foreach ($menu as $link)<li><a href="{{ $link['url'] }}">{{ $link['label'] }}</a></li>@endforeach
+  </ul>
+  <ul>
+    <li><a href="{{ route('contact') }}">Contact</a></li>
+    @foreach ($footerPages as $footerPage)<li><a href="{{ route('page.show', $footerPage) }}">{{ $footerPage->title }}</a></li>@endforeach
+  </ul>
+  <ul>
+    @foreach (\Illuminate\Support\Arr::except($site->socialLinks(), 'WhatsApp') as $name => $url)
+      <li><a href="{{ $url }}" target="_blank" rel="noopener">{{ $name }}</a></li>
     @endforeach
-  </div>
-</footer>
+    <li>{{ $site->contact_address }}</li>
+    <li>{{ $site->contact_hours }}</li>
+  </ul>
+  <p>© {{ date('Y') }} {{ $site->site_name }}</p>
+</div></footer>

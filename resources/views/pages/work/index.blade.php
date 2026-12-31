@@ -1,22 +1,16 @@
 @extends('layouts.app')
 
 @section('content')
-  <section class="head"><div class="in">
-    <h1>{{ $copy->work_title }}</h1>
-    <p class="big">{{ $copy->work_text ?: $intro }}</p>
-  </div></section>
-
-  <section class="wall" aria-label="Projects">
-    @foreach ($works as $work)
-      <a href="{{ route('work.show', $work) }}" style="{{ $work->colorStyle() }}">
-        <h2 style="{{ $work->fontStyle() }}">{{ $work->signName() }}</h2>
-        <p>{{ $work->intro() }}</p>
-        <div class="scr">@include('partials.work-video', ['size' => 'medium', 'eager' => $loop->index < 2])</div>
-      </a>
-    @endforeach
+  <section class="in top"><h1>{{ $copy->work_title }}</h1><p class="lead">{{ $copy->work_text }}</p></section>
+  <section class="in tail">
+    @if ($works->isEmpty())
+      <p class="lead">Nothing to show yet. <a href="{{ route('contact') }}">Ask us what we are working on.</a></p>
+    @else
+      <div class="cards">
+        @foreach ($works as $work)
+          <a class="card work" href="{{ route('work.show', $work) }}"><img src="{{ $work->posterUrl() ?? asset('block/t_site.webp') }}" alt="" loading="lazy" width="1600" height="1000" /><b>{{ $work->name }}</b><em>{{ $work->intro() }}</em></a>
+        @endforeach
+      </div>
+    @endif
   </section>
-
-  @if ($works->isEmpty())
-    <section><div class="in"><p class="big">The shutters are still down. <a href="{{ route('contact') }}">Ask us what we are working on.</a></p></div></section>
-  @endif
 @endsection

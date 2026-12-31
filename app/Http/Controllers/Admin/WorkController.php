@@ -10,7 +10,6 @@ use App\Support\MediaPath;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -30,9 +29,6 @@ class WorkController extends Controller
     public function create(): View
     {
         return $this->form(new Work([
-            'color' => '#2741d0',
-            'ink' => '#ffffff',
-            'font' => 'Bungee',
             'sort_order' => (int) Work::max('sort_order') + 1,
         ]));
     }
@@ -91,10 +87,7 @@ class WorkController extends Controller
 
     private function form(Work $work): View
     {
-        return view('admin.work.form', [
-            'work' => $work,
-            'takenShops' => Work::whereNotNull('shop')->whereKeyNot($work->id)->pluck('name', 'shop'),
-        ]);
+        return view('admin.work.form', ['work' => $work]);
     }
 
     private function deleteMedia(WorkMedia $item): void
@@ -169,18 +162,12 @@ class WorkController extends Controller
             'idea' => ['nullable', 'string', 'max:2000'],
             'highlights' => ['nullable', 'string', 'max:3000'],
             'built_with' => ['nullable', 'string', 'max:1000'],
-            // Printed into style attributes, so only real hex colours get in.
-            'color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
-            'ink' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
-            'font' => ['required', Rule::in(array_keys(Work::FONTS))],
-            'shop' => ['nullable', Rule::in(array_keys(config('lane.shops'))), Rule::unique('works', 'shop')->ignore($work?->id)],
             'site_url' => ['nullable', 'url:http,https', 'max:255'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'meta_title' => ['nullable', 'string', 'max:255'],
             'meta_description' => ['nullable', 'string', 'max:500'],
         ], [
             'slug.regex' => 'The slug may only contain lowercase letters, numbers and hyphens.',
-            'shop.unique' => 'Another project already uses that 3D shop.',
         ]);
 
         $data['slug'] = ($data['slug'] ?? null) ?: Str::slug($data['name']);

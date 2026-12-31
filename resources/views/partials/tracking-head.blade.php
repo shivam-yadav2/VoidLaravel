@@ -1,60 +1,47 @@
 {{--
-  Admin-configured tracking (Settings > Integrations). All optional — each
-  block only renders once the matching key is filled in.
+  Trackers, set up at Admin → SEO → Tracking and per page at Admin → SEO → Pages.
 
-  Google Analytics and Meta Pixel set tracking cookies, so they only load
-  after the visitor accepts the consent banner (partials/tracking-body). The
-  IDs are format-checked before being written into JS, so a stray quote typed
-  into the settings field can't break out of the string.
+  Tag Manager, Analytics and the Meta Pixel load at once when "Ask visitors
+  first" is off, otherwise after Accept (partials/tracking-body). An address
+  with ?gtm_debug (Google's Tag Assistant) always loads them, so tags can be
+  tested. IDs are format-checked in App\Support\Seo before they are printed.
 
-  Custom head code is NOT consent-gated: it's also used for things like
-  search-console verification tags. Same trust model as blog/page content —
-  only an authenticated admin can set it, so raw output is intentional.
+  Pasted code is printed as it is: only a signed-in admin can set it.
 --}}
-@php
-  $gaId = preg_match('/^G-[A-Z0-9]{4,20}$/i', (string) $site->google_analytics_id) ? strtoupper($site->google_analytics_id) : null;
-  $pixelId = preg_match('/^\d{5,20}$/', (string) $site->meta_pixel_id) ? $site->meta_pixel_id : null;
-@endphp
-
-@if ($gaId || $pixelId)
+@if ($meta->tracks())
   <script>
-    (function () {
-      var consent = null;
-      try { consent = window.localStorage.getItem("vl-consent"); } catch (e) {}
-      window.vlConsent = consent;
-
-      window.vlLoadTrackers = function () {
-        if (window.vlTrackersLoaded) return;
-        window.vlTrackersLoaded = true;
-        @if ($gaId)
-          var ga = document.createElement("script");
-          ga.async = true;
-          ga.src = "https://www.googletagmanager.com/gtag/js?id={{ $gaId }}";
-          document.head.appendChild(ga);
-          window.dataLayer = window.dataLayer || [];
-          window.gtag = function () { window.dataLayer.push(arguments); };
-          window.gtag("js", new Date());
-          window.gtag("config", "{{ $gaId }}");
-        @endif
-        @if ($pixelId)
-          !function(f,b,e,v,n,t,s)
-          {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-          n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-          if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-          n.queue=[];t=b.createElement(e);t.async=!0;
-          t.src=v;s=b.getElementsByTagName(e)[0];
-          s.parentNode.insertBefore(t,s)}(window, document,'script',
-          'https://connect.facebook.net/en_US/fbevents.js');
-          window.fbq('init', '{{ $pixelId }}');
-          window.fbq('track', 'PageView');
-        @endif
+    window.dataLayer = window.dataLayer || [];
+    window.vlTrackers = function () {
+      if (window.vlTracking) return;
+      window.vlTracking = true;
+      var add = function (src) {
+        var s = document.createElement("script");
+        s.async = true; s.src = src; document.head.appendChild(s);
       };
-
-      if (consent === "granted") window.vlLoadTrackers();
-    })();
+      @if ($meta->ga)
+        window.gtag = function () { window.dataLayer.push(arguments); };
+        gtag("js", new Date());
+        gtag("config", "{{ $meta->ga }}");
+        add("https://www.googletagmanager.com/gtag/js?id={{ $meta->ga }}");
+      @endif
+      @if ($meta->gtm)
+        window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+        @foreach ($meta->gtm as $container)
+          add("https://www.googletagmanager.com/gtm.js?id={{ $container }}");
+        @endforeach
+      @endif
+      @if ($meta->pixel)
+        !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+        fbq("init", "{{ $meta->pixel }}");
+        fbq("track", "PageView");
+      @endif
+    };
+    @if ($meta->asks)
+      try { window.vlConsent = localStorage.getItem("vl-consent"); } catch (e) {}
+      if (window.vlConsent === "granted" || location.search.indexOf("gtm_debug") > -1) vlTrackers();
+    @else
+      vlTrackers();
+    @endif
   </script>
 @endif
-
-@if ($site->custom_head_code)
-  {!! $site->custom_head_code !!}
-@endif
+{!! $meta->code('head') !!}

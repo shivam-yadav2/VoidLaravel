@@ -51,12 +51,12 @@
           <div class="adm-field">
             <label for="line">One line</label>
             <input id="line" name="line" type="text" maxlength="255" value="{{ old('line', $work->line) }}" placeholder="One tooth in seven rooms, gum to polish." required />
-            <span class="adm-help">Shown on the homepage lane and on the work page.</span>
+            <span class="adm-help">Shown on the Work page.</span>
           </div>
           <div class="adm-field">
             <label for="idea">The idea</label>
             <textarea id="idea" name="idea" rows="5" maxlength="2000">{{ old('idea', $work->idea) }}</textarea>
-            <span class="adm-help">The first two sentences are shown large.</span>
+            <span class="adm-help">A few sentences about the project.</span>
           </div>
           <div class="adm-field">
             <label for="highlights">What a visitor can do</label>
@@ -103,7 +103,7 @@
             <div class="adm-field">
               <label for="new_reel">Vertical reel</label>
               <input id="new_reel" name="new_reel" type="file" accept="video/mp4,video/webm" />
-              <span class="adm-help">9:16 MP4 or WebM, max {{ $videoLimit }}. Also shown in the homepage reel strip.</span>
+              <span class="adm-help">9:16 MP4 or WebM, max {{ $videoLimit }}.</span>
             </div>
             <div class="adm-field">
               <label for="new_reel_poster">Reel cover picture</label>
@@ -129,45 +129,11 @@
             <span>Sample brand (our own concept)</span>
           </label>
           <span class="adm-help">Leave this off for a real client. When it is on, the page says the brand is a sample.</span>
-          <input type="hidden" name="sort_order" value="{{ old('sort_order', $work->sort_order ?? 0) }}" />
-          <p class="adm-help">Order and shutter: <a href="{{ route('admin.work.lane') }}" class="adm-link">the lane</a>.</p>
+          <div class="adm-field">
+            <label for="sort_order">Order</label>
+            <input id="sort_order" name="sort_order" type="number" min="0" value="{{ old('sort_order', $work->sort_order ?? 0) }}" />
+          </div>
           <button type="submit" class="adm-btn adm-btn--primary adm-btn--block">{{ $work->exists ? 'Save project' : 'Create project' }}</button>
-        </div>
-
-        <div class="adm-card">
-          <h2 class="adm-label">3D shop on the lane</h2>
-          <div class="adm-field">
-            <label for="shop">Shop</label>
-            <select id="shop" name="shop">
-              <option value="">None, show on the work page only</option>
-              @foreach (config('lane.shops') as $key => $shop)
-                <option value="{{ $key }}" @selected(old('shop', $work->shop) === $key) @disabled($takenShops->has($key))>{{ $shop['sign'] }}{{ $takenShops->has($key) ? ' (used by '.$takenShops[$key].')' : '' }}</option>
-              @endforeach
-            </select>
-            <span class="adm-help">The painted sign is part of the 3D model, so each shop fits the project it was made for. A new project needs a new model to stand on the lane.</span>
-          </div>
-        </div>
-
-        <div class="adm-card">
-          <h2 class="adm-label">Look</h2>
-          <div class="adm-grid-2">
-            <div class="adm-field">
-              <label for="color">Background</label>
-              <input id="color" name="color" type="color" value="{{ old('color', $work->color) }}" />
-            </div>
-            <div class="adm-field">
-              <label for="ink">Text on it</label>
-              <input id="ink" name="ink" type="color" value="{{ old('ink', $work->ink) }}" />
-            </div>
-          </div>
-          <div class="adm-field">
-            <label for="font">Lettering</label>
-            <select id="font" name="font">
-              @foreach (array_keys(\App\Models\Work::FONTS) as $font)
-                <option @selected(old('font', $work->font) === $font)>{{ $font }}</option>
-              @endforeach
-            </select>
-          </div>
         </div>
 
         <div class="adm-card">
@@ -205,6 +171,7 @@
             <label for="meta_description">Meta description</label>
             <textarea id="meta_description" name="meta_description" rows="3" placeholder="Defaults to the one line and the idea">{{ old('meta_description', $work->meta_description) }}</textarea>
           </div>
+          @if ($work->exists && auth()->user()->isAdmin())<p class="adm-help"><a href="{{ route('admin.seo.edit', $work->seoKey()) }}" class="adm-link">Sharing, Tag Manager and schema</a></p>@endif
         </div>
       </aside>
     </div>

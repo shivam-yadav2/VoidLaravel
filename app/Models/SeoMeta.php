@@ -4,60 +4,41 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Storage;
 
+/** Everything set for one page at /admin/seo. Pages without a row use the defaults. */
 class SeoMeta extends Model
 {
     protected $table = 'seo_meta';
 
-    protected $fillable = ['key', 'meta_title', 'meta_description', 'og_image', 'noindex'];
-
     public const CACHE_KEY = 'seo_meta.all';
+
+    /** Which Tag Manager containers load on a page. */
+    public const GTM_MODES = [
+        'site' => 'The site’s container',
+        'also' => 'The site’s container and this page’s own',
+        'only' => 'Only this page’s own',
+        'none' => 'No Tag Manager here',
+    ];
+
+    protected $fillable = [
+        'key', 'meta_title', 'meta_description', 'og_title', 'og_description', 'og_image', 'focus_phrase',
+        'canonical', 'noindex', 'nofollow', 'in_sitemap', 'gtm_mode', 'gtm_ids',
+        'head_code', 'body_start_code', 'body_end_code', 'schema_auto', 'schema_blocks', 'schema_custom',
+    ];
+
+    protected $attributes = ['gtm_mode' => 'site', 'in_sitemap' => true, 'schema_auto' => true, 'noindex' => false, 'nofollow' => false];
 
     protected function casts(): array
     {
-        return ['noindex' => 'boolean'];
+        return ['noindex' => 'boolean', 'nofollow' => 'boolean', 'in_sitemap' => 'boolean', 'schema_auto' => 'boolean', 'schema_blocks' => 'array'];
     }
 
-    /**
-     * Every managed record keyed by page key, cached until a write occurs.
-     *
-     * @return array<string, array<string, mixed>>
-     */
-    public static function map(): array
+    /** The row for a page, or an empty one. All rows are cached until one is saved. */
+    public static function for(?string $key): self
     {
-        return Cache::rememberForever(
-            self::CACHE_KEY,
-            fn () => static::query()->get()->keyBy('key')->map->only([
-                'meta_title', 'meta_description', 'og_image', 'noindex',
-            ])->all()
-        );
-    }
+        $rows = Cache::rememberForever(self::CACHE_KEY, fn () => static::query()->get()->keyBy('key')->map->getAttributes()->all());
 
-    /**
-     * Admin overrides for a page key, with blank fields stripped so they fall
-     * through to the values the controller supplied.
-     *
-     * @return array<string, mixed>
-     */
-    public static function overridesFor(?string $key): array
-    {
-        if (! $key) {
-            return [];
-        }
-
-        $row = static::map()[$key] ?? null;
-
-        if (! $row) {
-            return [];
-        }
-
-        return array_filter([
-            'title' => $row['meta_title'] ?: null,
-            'description' => $row['meta_description'] ?: null,
-            'image' => $row['og_image'] ? Storage::url($row['og_image']) : null,
-            'noindex' => $row['noindex'] ? true : null,
-        ], fn ($v) => $v !== null);
+        return $key && isset($rows[$key]) ? (new static)->setRawAttributes($rows[$key]) : new static;
     }
 
     public static function flush(): void

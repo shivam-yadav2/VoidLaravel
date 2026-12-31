@@ -50,6 +50,7 @@ class CategoryController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
+            'short_name' => ['nullable', 'string', 'max:40'],
             'slug' => [
                 'nullable', 'string', 'max:120', 'regex:/^[a-z0-9-]+$/',
                 Rule::unique('categories', 'slug')->ignore($category?->id),

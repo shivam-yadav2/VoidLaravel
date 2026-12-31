@@ -1,27 +1,33 @@
+@php($meta = \App\Support\Seo::for($seo ?? null))
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#2741d0" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ $meta->title }}</title>
+    <meta name="description" content="{{ $meta->description }}" />
+    <meta name="robots" content="{{ $meta->robots }}" />
+    <link rel="canonical" href="{{ $meta->canonical }}" />
+    @foreach ($meta->openGraph() as $name => $value)
+      <meta property="{{ $name }}" content="{{ $value }}" />
+    @endforeach
+    <meta name="twitter:card" content="summary_large_image" />
+    @foreach ($meta->verification() as $name => $value)
+      <meta name="{{ $name }}" content="{{ $value }}" />
+    @endforeach
+    <meta name="theme-color" content="@yield('theme', '#f3f4f6')" />
     <link rel="icon" href="{{ asset('site/img/mark.svg') }}" type="image/svg+xml" />
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any" />
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}" />
-    @include('partials.seo')
-
-    {{-- Browsers only download the families a page actually uses. The ones
-         after Bungee Shade are the lettering of the portfolio brands
-         (App\Models\Work::FONTS). --}}
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,400..800&family=Bungee&family=Bungee+Shade&family=Caprasimo&family=Cormorant+Garamond:wght@700&family=Kalnia:wght@700&family=Modak&family=Rozha+One&family=Yatra+One&display=swap" />
-
+    <link rel="alternate" type="application/rss+xml" title="{{ $site->site_name }}, Journal" href="{{ route('blog.feed') }}" />
+    <link rel="preload" href="/block/geist.woff2" as="font" type="font/woff2" crossorigin />
     @stack('head')
-    @vite(['resources/css/site.css', 'resources/js/site.js'])
-
+    @vite('resources/css/site.css')
+    <script type="application/ld+json">{!! $meta->jsonLd() !!}</script>
     @include('partials.tracking-head')
   </head>
   <body>
+    @include('partials.tracking-body-start')
     <a class="skip" href="#main">Skip to content</a>
     @include('partials.header')
 
@@ -29,14 +35,17 @@
       @yield('content')
     </main>
 
+    @if ($closing ?? true)
+      @include('partials.closing')
+    @endif
     @include('partials.footer')
 
     @if (\App\Support\Draft::previewing())
-      <p class="draft-bar" role="status">Draft preview. Visitors can't open this page yet.</p>
+      <p class="draft-bar" role="status">Preview. Visitors can’t open this page.</p>
     @endif
 
+    @vite('resources/js/site.js')
     @stack('scripts')
-
     @include('partials.tracking-body')
   </body>
 </html>

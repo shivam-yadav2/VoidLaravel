@@ -12,6 +12,7 @@ use App\Models\Redirect;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\Totp;
+use Database\Seeders\HomepageContentSeeder;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
@@ -108,7 +109,7 @@ class SiteAuditFixesTest extends TestCase
         $this->assertStringStartsWith("\xEF\xBB\xBF", $csv);
         $this->assertStringContainsString("'=HYPERLINK", $csv);
         $this->assertStringContainsString("'+cmd", $csv);
-        $this->assertStringContainsString('₹2 – 5 lakh', $csv);
+        $this->assertStringContainsString(Lead::BUDGETS[1], $csv);
     }
 
     public function test_csv_safe_leaves_ordinary_values_alone(): void
@@ -125,7 +126,7 @@ class SiteAuditFixesTest extends TestCase
 
         $this->post('/contact', [
             'name' => 'Asha', 'email' => 'asha@example.com', 'brief' => 'An HRMS for 200 staff.', 'budget' => 'Not sure yet',
-        ])->assertRedirect(route('contact').'#contact-form');
+        ])->assertRedirect(route('contact'));
 
         Mail::assertSent(NewLeadReceived::class, fn ($mail) => $mail->hasTo('sales@voidlayer.in') && $mail->hasReplyTo('asha@example.com'));
     }
@@ -218,29 +219,32 @@ class SiteAuditFixesTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_csp_allows_google_fonts_ga4_and_admin_listed_domains(): void
+    public function test_csp_opens_up_only_where_tag_manager_runs(): void
     {
-        Setting::setMany(['csp_extra_domains' => "https://embed.tawk.to\nnot a domain; script-src *"]);
+        $csp = fn () => $this->get('/')->headers->get('Content-Security-Policy');
 
-        $csp = $this->get('/')->headers->get('Content-Security-Policy');
+        $this->assertStringContainsString('https://*.google-analytics.com', $csp());
+        $this->assertStringNotContainsString("'unsafe-eval'", $csp());
 
-        $this->assertStringContainsString('https://fonts.googleapis.com', $csp);
-        $this->assertStringContainsString('https://fonts.gstatic.com', $csp);
-        $this->assertStringContainsString('https://*.google-analytics.com', $csp);
-        $this->assertStringContainsString('https://embed.tawk.to', $csp);
-        $this->assertStringNotContainsString('script-src *', $csp);
+        // A tag may load its script from any address.
+        Setting::setMany(['gtm_id' => 'GTM-ABC1234']);
+        $this->assertStringContainsString("'unsafe-eval' https: ", $csp());
+        $this->assertStringNotContainsString("'unsafe-eval'", $this->get('/admin/login')->headers->get('Content-Security-Policy'));
     }
 
     public function test_trackers_wait_for_consent(): void
     {
-        $this->get('/')->assertDontSee('consent-banner', false);
+        $this->get('/')->assertDontSee('id="consent"', false);
 
         Setting::setMany(['google_analytics_id' => 'G-TESTID123']);
 
         $this->get('/')
-            ->assertSee('id="consent-banner"', false)
-            ->assertSee('window.vlLoadTrackers', false)
-            ->assertDontSee('<script async src="https://www.googletagmanager.com', false);
+            ->assertSee('id="consent"', false)
+            ->assertSee('vl-consent', false)
+            ->assertDontSee('<noscript><iframe', false);
+
+        Setting::setMany(['tracking_wait' => '0']);
+        $this->get('/')->assertDontSee('id="consent"', false)->assertSee('G-TESTID123');
     }
 
     public function test_a_malformed_analytics_id_is_never_written_into_javascript(): void
@@ -265,7 +269,7 @@ class SiteAuditFixesTest extends TestCase
 
     public function test_homepage_has_no_theme_placeholder_copy(): void
     {
-        $this->seed(\Database\Seeders\HomepageContentSeeder::class);
+        $this->seed(HomepageContentSeeder::class);
 
         $html = $this->get('/')->assertOk()->getContent();
 
@@ -297,15 +301,15 @@ class SiteAuditFixesTest extends TestCase
             ->assertSee('Nothing lives at this address.')
             ->getContent();
 
-        preg_match('#<nav class="try".*?</nav>#s', $html, $m);
-        foreach (['work.index', 'services', 'about', 'blog.index'] as $route) {
+        preg_match('#<nav aria-label="Popular pages".*?</nav>#s', $html, $m);
+        foreach (['services', 'about', 'blog.index'] as $route) {
             $this->assertStringContainsString('href="'.route($route).'"', $m[0]);
         }
     }
 
-    public function test_homepage_title_leads_with_the_brand_not_home(): void
+    public function test_homepage_title_says_what_we_do(): void
     {
-        $this->get('/')->assertSee('<title>Void Layer — ', false)->assertDontSee('<title>Home |', false);
+        $this->get('/')->assertSee('<title>'.config('seo.pages.home.title').' | Void Layer</title>', false)->assertDontSee('<title>Home |', false);
     }
 
     public function test_database_seeder_creates_no_login_accounts(): void

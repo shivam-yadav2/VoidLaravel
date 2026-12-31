@@ -2,81 +2,67 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Product;
 use App\Models\Work;
 use App\Support\Draft;
+use App\Support\Schema;
+use App\Support\Seo;
+use App\Support\SiteConfig;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
+/**
+ * The portfolio. Switched off by default (Settings, "Show the Work pages"):
+ * visitors are then sent to book a walkthrough instead.
+ */
 class WorkController extends Controller
 {
-    public function index(): View
+    public function index(SiteConfig $site): View|RedirectResponse
     {
+        if (! $site->show_work) {
+            return $this->walkthrough();
+        }
+
         $works = Work::published()->ordered()->get();
-        $concepts = $works->where('is_concept', true)->count();
 
         return view('pages.work.index', [
             'works' => $works,
-            'intro' => $this->intro($works->count(), $concepts),
-            'seo' => [
-                'key' => 'work.index',
-                'title' => 'Our Work',
-                'description' => 'Websites designed and built by Void Layer: bridal wear, cakes, jewellery, a restaurant, a dental clinic, a salon and a perfume house.',
-                'noindex' => $works->isEmpty(),
-                'breadcrumbs' => [['Home', route('home')], ['Work', route('work.index')]],
-            ],
+            'seo' => Seo::page('work.index', ['noindex' => $works->isEmpty()]),
         ]);
     }
 
-    public function show(Work $work): View
+    public function show(Work $work, SiteConfig $site): View|RedirectResponse
     {
-        abort_unless(Draft::visible($work->is_published), 404);
+        abort_unless(Draft::visible($work->is_published && $site->show_work) || $work->is_published, 404);
 
-        $work->load(['images', 'reels']);
-        $all = Work::published()->ordered()->get();
-        $next = $all->get(($all->search(fn (Work $w) => $w->is($work)) + 1) % max(1, $all->count()));
+        // Staff still see the page, marked as a preview.
+        if (! $site->show_work && ! Draft::previewing()) {
+            return $this->walkthrough();
+        }
+
+        $work->load('images');
 
         return view('pages.work.show', [
             'work' => $work,
-            'next' => $next?->is($work) ? null : $next,
             'seo' => [
+                'key' => $work->seoKey(),
                 'title' => $work->metaTitle(),
                 'description' => $work->metaDescription(),
                 'image' => $work->posterUrl() ? url($work->posterUrl()) : null,
-                'breadcrumbs' => [
-                    ['Home', route('home')],
-                    ['Work', route('work.index')],
-                    [$work->name, route('work.show', $work)],
-                ],
-                'jsonld' => array_filter([
+                'breadcrumbs' => [['Home', route('home')], ['Work', route('work.index')], [$work->name, route('work.show', $work)]],
+                'jsonld' => Schema::clean([
                     '@type' => 'CreativeWork',
                     'name' => $work->name,
                     'description' => $work->metaDescription(),
                     'image' => $work->posterUrl() ? url($work->posterUrl()) : null,
                     'url' => route('work.show', $work),
-                    'creator' => ['@id' => url('/').'#organization'],
+                    'creator' => ['@id' => Schema::businessId()],
                 ]),
             ],
         ]);
     }
 
-    /** The counts are spelled out and follow what is published in Admin → Work. */
-    private function intro(int $total, int $concepts): string
+    private function walkthrough(): RedirectResponse
     {
-        $words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
-        $count = $words[$total] ?? (string) $total;
-
-        $intro = $total === 1 ? 'One site.' : "{$count} sites, ".mb_strtolower($count).' trades.';
-
-        if ($concepts > 0) {
-            $intro .= $concepts === $total
-                ? ' Each one is a concept with a sample brand, built to show what a shop like yours could have.'
-                : ' The sample brands are concepts, built to show what a shop like yours could have.';
-        }
-
-        if (Product::published()->where('slug', 'solaros')->exists()) {
-            $intro .= ' SolarOS is live and in use.';
-        }
-
-        return $intro;
+        return redirect()->route('contact', ['kind' => 'See your work']);
     }
 }

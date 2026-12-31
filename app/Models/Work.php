@@ -2,14 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasSeo;
 use App\Support\MediaPath;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * A portfolio project: a card on /work, a page at /work/{slug} and, when it
- * is linked to one of the 3D shops, a stop on the home page lane. Managed at
+ * A portfolio project: a card on /work and a page at /work/{slug}. Both are only
+ * open to visitors while "Show the Work pages" is on in Settings. Managed at
  * /admin/work.
  *
  * File columns hold either a public-disk path (uploaded in the admin) or a
@@ -17,28 +18,27 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Work extends Model
 {
-    /** Lettering for the project's name. Each is loaded in layouts/app. */
-    public const FONTS = [
-        'Bungee' => 'Bungee, Impact, sans-serif',
-        'Kalnia' => 'Kalnia, serif',
-        'Caprasimo' => 'Caprasimo, serif',
-        'Cormorant Garamond' => '"Cormorant Garamond", serif',
-        'Yatra One' => '"Yatra One", serif',
-        'Modak' => 'Modak, serif',
-        'Rozha One' => '"Rozha One", serif',
-    ];
-
-    private const BOLD_FONTS = ['Kalnia', 'Cormorant Garamond'];
+    use HasSeo;
 
     protected $fillable = [
         'name', 'slug', 'native_name', 'trade', 'line', 'idea', 'highlights', 'built_with',
-        'color', 'ink', 'font', 'shop', 'poster', 'video', 'site_url',
+        'poster', 'video', 'site_url',
         'is_concept', 'is_published', 'sort_order', 'meta_title', 'meta_description',
     ];
 
     protected function casts(): array
     {
         return ['is_published' => 'boolean', 'is_concept' => 'boolean'];
+    }
+
+    public function publicPath(): string
+    {
+        return '/work/'.$this->slug;
+    }
+
+    public function isLive(): bool
+    {
+        return $this->is_published;
     }
 
     public function getRouteKeyName(): string
@@ -71,12 +71,6 @@ class Work extends Model
         return $query->orderBy('sort_order')->orderBy('id');
     }
 
-    /** The name as it is painted on the shop: in its own script when it has one. */
-    public function signName(): string
-    {
-        return $this->native_name ?: $this->name;
-    }
-
     public function posterUrl(): ?string
     {
         return MediaPath::url($this->poster);
@@ -86,19 +80,6 @@ class Work extends Model
     public function videoUrl(string $size = 'full'): ?string
     {
         return MediaPath::video($this->video, $size);
-    }
-
-    /** Inline style for the project's colours. Both are validated hex values. */
-    public function colorStyle(): string
-    {
-        return "--c:{$this->color};--t:{$this->ink}";
-    }
-
-    public function fontStyle(): string
-    {
-        $style = 'font-family:'.(self::FONTS[$this->font] ?? self::FONTS['Bungee']);
-
-        return in_array($this->font, self::BOLD_FONTS, true) ? $style.';font-weight:700' : $style;
     }
 
     /** "A bridal wear. One lehenga…" / "Dantkatha, a dental clinic. One tooth…" */

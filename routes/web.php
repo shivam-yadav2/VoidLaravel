@@ -4,10 +4,9 @@ use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FaqController as AdminFaqController;
-use App\Http\Controllers\Admin\FeatureCardController;
-use App\Http\Controllers\Admin\LaneController;
 use App\Http\Controllers\Admin\LeadController;
 use App\Http\Controllers\Admin\MediaController;
+use App\Http\Controllers\Admin\MissingUrlController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Admin\PostController as AdminPostController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
@@ -16,8 +15,6 @@ use App\Http\Controllers\Admin\RedirectController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SeoController;
 use App\Http\Controllers\Admin\SettingController;
-use App\Http\Controllers\Admin\StatController;
-use App\Http\Controllers\Admin\TechBadgeController;
 use App\Http\Controllers\Admin\TestimonialController;
 use App\Http\Controllers\Admin\TextController;
 use App\Http\Controllers\Admin\TwoFactorController;
@@ -39,6 +36,11 @@ use Illuminate\Support\Facades\Route;
 | Public site
 |--------------------------------------------------------------------------
 */
+
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+Route::get('/robots.txt', [SitemapController::class, 'robots']);
+Route::get('/llms.txt', [SitemapController::class, 'llms']);
+Route::get('/blog/feed.xml', [BlogController::class, 'feed'])->name('blog.feed');
 
 Route::middleware(CountVisit::class)->group(function () {
     Route::get('/', [SiteController::class, 'home'])->name('home');
@@ -63,8 +65,6 @@ Route::post('/contact', [ContactController::class, 'store'])
 
 // A quotation as the client sees it, opened from the link we send.
 Route::get('/quote/{token}', [QuoteController::class, 'show'])->middleware('throttle:30,1')->name('quote.show');
-
-Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
 /*
 |--------------------------------------------------------------------------
@@ -127,12 +127,10 @@ Route::prefix('admin')->group(function () {
         Route::put('/categories/{category:id}', [AdminCategoryController::class, 'update'])->name('admin.categories.update');
         Route::delete('/categories/{category:id}', [AdminCategoryController::class, 'destroy'])->name('admin.categories.destroy');
 
-        // Portfolio projects — the shops on the home page lane, and /work
+        // Portfolio projects (/work)
         Route::get('/work', [AdminWorkController::class, 'index'])->name('admin.work.index');
         Route::get('/work/create', [AdminWorkController::class, 'create'])->name('admin.work.create');
         Route::post('/work', [AdminWorkController::class, 'store'])->name('admin.work.store');
-        Route::get('/work/lane', [LaneController::class, 'edit'])->name('admin.work.lane');
-        Route::put('/work/lane', [LaneController::class, 'update'])->name('admin.work.lane.update');
         Route::get('/work/{work:id}/edit', [AdminWorkController::class, 'edit'])->name('admin.work.edit');
         Route::put('/work/{work:id}', [AdminWorkController::class, 'update'])->name('admin.work.update');
         Route::delete('/work/{work:id}', [AdminWorkController::class, 'destroy'])->name('admin.work.destroy');
@@ -170,27 +168,6 @@ Route::prefix('admin')->group(function () {
         Route::put('/faqs/{faq}', [AdminFaqController::class, 'update'])->name('admin.faqs.update');
         Route::delete('/faqs/{faq}', [AdminFaqController::class, 'destroy'])->name('admin.faqs.destroy');
 
-        Route::get('/feature-cards', [FeatureCardController::class, 'index'])->name('admin.feature-cards.index');
-        Route::get('/feature-cards/create', [FeatureCardController::class, 'create'])->name('admin.feature-cards.create');
-        Route::post('/feature-cards', [FeatureCardController::class, 'store'])->name('admin.feature-cards.store');
-        Route::get('/feature-cards/{featureCard}/edit', [FeatureCardController::class, 'edit'])->name('admin.feature-cards.edit');
-        Route::put('/feature-cards/{featureCard}', [FeatureCardController::class, 'update'])->name('admin.feature-cards.update');
-        Route::delete('/feature-cards/{featureCard}', [FeatureCardController::class, 'destroy'])->name('admin.feature-cards.destroy');
-
-        Route::get('/tech-badges', [TechBadgeController::class, 'index'])->name('admin.tech-badges.index');
-        Route::get('/tech-badges/create', [TechBadgeController::class, 'create'])->name('admin.tech-badges.create');
-        Route::post('/tech-badges', [TechBadgeController::class, 'store'])->name('admin.tech-badges.store');
-        Route::get('/tech-badges/{techBadge}/edit', [TechBadgeController::class, 'edit'])->name('admin.tech-badges.edit');
-        Route::put('/tech-badges/{techBadge}', [TechBadgeController::class, 'update'])->name('admin.tech-badges.update');
-        Route::delete('/tech-badges/{techBadge}', [TechBadgeController::class, 'destroy'])->name('admin.tech-badges.destroy');
-
-        Route::get('/stats', [StatController::class, 'index'])->name('admin.stats.index');
-        Route::get('/stats/create', [StatController::class, 'create'])->name('admin.stats.create');
-        Route::post('/stats', [StatController::class, 'store'])->name('admin.stats.store');
-        Route::get('/stats/{stat}/edit', [StatController::class, 'edit'])->name('admin.stats.edit');
-        Route::put('/stats/{stat}', [StatController::class, 'update'])->name('admin.stats.update');
-        Route::delete('/stats/{stat}', [StatController::class, 'destroy'])->name('admin.stats.destroy');
-
         // Two-factor auth: every account (admin or editor) manages its own.
         Route::get('/security', [TwoFactorController::class, 'show'])->name('admin.security');
         Route::post('/security/2fa/enable', [TwoFactorController::class, 'enable'])->name('admin.security.2fa.enable');
@@ -210,9 +187,16 @@ Route::prefix('admin')->group(function () {
             Route::put('/settings', [SettingController::class, 'update'])->name('admin.settings.update');
             Route::post('/settings/test-mail', [SettingController::class, 'testMail'])->middleware('throttle:5,1')->name('admin.settings.test-mail');
 
+            // SEO: every page, trackers, structured data, addresses
             Route::get('/seo', [SeoController::class, 'index'])->name('admin.seo.index');
-            Route::get('/seo/{key}', [SeoController::class, 'edit'])->name('admin.seo.edit');
-            Route::put('/seo/{key}', [SeoController::class, 'update'])->name('admin.seo.update');
+            Route::get('/seo/check', [SeoController::class, 'check'])->name('admin.seo.check');
+            Route::post('/seo/schema-preview', [SeoController::class, 'previewSchema'])->name('admin.seo.schema');
+            Route::get('/seo/settings/{screen}', [SettingController::class, 'edit'])->whereIn('screen', ['tracking', 'google', 'business'])->name('admin.seo.settings');
+            Route::put('/seo/settings/{screen}', [SettingController::class, 'update'])->whereIn('screen', ['tracking', 'google', 'business'])->name('admin.seo.settings.update');
+            Route::get('/seo/missing', [MissingUrlController::class, 'index'])->name('admin.seo.missing');
+            Route::delete('/seo/missing/{missing?}', [MissingUrlController::class, 'destroy'])->name('admin.seo.missing.destroy');
+            Route::get('/seo/page/{key}', [SeoController::class, 'edit'])->name('admin.seo.edit');
+            Route::put('/seo/page/{key}', [SeoController::class, 'update'])->name('admin.seo.update');
 
             Route::get('/users', [UserController::class, 'index'])->name('admin.users.index');
             Route::get('/users/create', [UserController::class, 'create'])->name('admin.users.create');

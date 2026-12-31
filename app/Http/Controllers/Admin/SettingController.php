@@ -4,18 +4,32 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
+use App\Support\Seo;
 use App\Support\SiteConfig;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
+/** The settings screens. config/site.php says which group of fields is on which one. */
 class SettingController extends Controller
 {
-    public function edit(SiteConfig $site): View
+    public const SCREENS = [
+        'settings' => ['Site settings', 'Contact details, emails, quotations and social links.'],
+        'tracking' => ['Tracking', 'Tag Manager, Analytics and other code for the whole site. One page can differ: open it under SEO, Pages.'],
+        'google' => ['Google and robots', 'Prove to search engines that the site is yours, and tell crawlers where they may go.'],
+        'business' => ['Business details', 'Printed on every page as structured data, so Google and AI search know who you are, where you are and when you are open.'],
+    ];
+
+    public function edit(SiteConfig $site, string $screen = 'settings'): View
     {
         return view('admin.settings', [
-            'groups' => config('site.groups'),
+            'screen' => $screen,
+            'heading' => self::SCREENS[$screen][0],
+            'intro' => self::SCREENS[$screen][1],
+            'groups' => self::groups($screen),
             'site' => $site,
             'mailer' => config('mail.default'),
         ]);
@@ -35,29 +49,41 @@ class SettingController extends Controller
         return back()->with('admin_success', "Test email sent to {$to}. Check the spam folder too.");
     }
 
-    public function update(Request $request): RedirectResponse
+    public function update(Request $request, string $screen = 'settings'): RedirectResponse
     {
-        $groups = config('site.groups');
-
         // Build validation rules straight from the declared field types so the
         // form and its rules can never drift apart.
         $rules = [];
-        foreach ($groups as $group) {
+        foreach (self::groups($screen) as $group) {
             foreach ($group['fields'] as $key => $field) {
                 $rules[$key] = match ($field['type']) {
                     'email' => ['nullable', 'email', 'max:190'],
                     'url' => ['nullable', 'url', 'max:255'],
                     'toggle' => ['nullable', 'boolean'],
                     'textarea' => ['nullable', 'string', 'max:5000'],
-                    default => ['nullable', 'string', 'max:255'],
+                    'code' => ['nullable', 'string', 'max:20000'],
+                    'select' => ['required', Rule::in(array_keys($field['options']))],
+                    default => ['nullable', 'string', 'max:1000'],
                 };
             }
         }
 
         $validated = $request->validate($rules);
 
+        // The whole Google snippet may be pasted; only the container IDs are kept.
+        if (filled($validated['gtm_id'] ?? null)) {
+            $validated['gtm_id'] = implode(', ', Seo::gtmIds($validated['gtm_id']))
+                ?: throw ValidationException::withMessages(['gtm_id' => 'A Tag Manager ID looks like GTM-ABC1234. Copy it from the top of your container.']);
+        }
+
         Setting::setMany($validated);
 
         return back()->with('admin_success', 'Settings saved.');
+    }
+
+    /** @return array<string, array<string, mixed>> */
+    private static function groups(string $screen): array
+    {
+        return array_filter(config('site.groups'), fn ($group) => $group['screen'] === $screen);
     }
 }

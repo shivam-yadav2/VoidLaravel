@@ -5,22 +5,23 @@ first when picking the work back up.
 
 ## What this is
 
-The Voidlayer studio site. The home page is a walkable 3D market lane where
-every shop is a project. Behind it is a full content-managed site with lead
-capture, a portfolio, a blog, admin-editable policy
-pages, a dynamic homepage/about/services CMS, site-wide settings, per-page
-SEO, role-based admin accounts, a media library, redirects, optional
-reCAPTCHA, and optional TOTP two-factor auth for admin logins — all editable
-from `/admin` without touching code.
+The Voidlayer studio site: clean product pages built around one machined object
+that opens into six layers. Behind it is a full content-managed site with lead
+capture, a blog, admin-editable policy pages, a portfolio (switched off by
+default), site-wide settings, SEO tools for every page, role-based admin
+accounts, a media library, redirects, optional reCAPTCHA, and optional TOTP
+two-factor auth for admin logins — all editable from `/admin` without touching
+code.
 
 ## Stack
 
 - Laravel 12, PHP 8.2, Blade views
 - Vite for `resources/css/site.css` and `resources/js/*`; the result in
   `public/build` is committed, so the server needs no Node
-- three.js, only on the home page. No other frontend library
+- No frontend library. The 3D look is pictures: every layer was rendered from
+  one camera in Blender, so lifting a layer is only a CSS `translate`
 - MySQL/MariaDB via XAMPP: host `127.0.0.1`, port `3307`, database `dbvoid`
-- Admin UI: the website's colours and lettering, own files (`admin.css`,
+- Admin UI: the website's type, greys and rounded cards, own files (`admin.css`,
   `admin-forms.css`), not built by Vite. Menu: `admin/partials/nav.blade.php`
 - `dompdf/dompdf` draws the quotation PDF. Everything else is hand-rolled,
   including 2FA (hand-rolled RFC 6238 TOTP — see `app/Support/Totp.php`)
@@ -36,11 +37,10 @@ app/
                                DashboardController, LeadController,
                                PostController, CategoryController,
                                PageController, TestimonialController,
-                               FaqController, FeatureCardController,
-                               TechBadgeController, StatController,
-                               MediaController, UserController,
+                               FaqController, MediaController, UserController,
                                TwoFactorController, RedirectController,
-                               SettingController, SeoController
+                               SettingController, SeoController,
+                               MissingUrlController
   Models/                     Lead, Post, Category, Page, Setting, SeoMeta,
                                Testimonial, Faq, FeatureCard, TechBadge, Stat,
                                Media, Redirect, User
@@ -51,31 +51,37 @@ app/
     SecurityHeaders.php       CSP + security headers on every response
     EnsureAdmin.php           'admin.only' route middleware alias
 
-config/site.php               defaults + admin field definitions: settings
-                               groups, seo_pages registry — single source of
-                               truth for what /admin/settings and /admin/seo render
+config/site.php              setting defaults and the fields of every settings
+                               screen (each group names its `screen`)
+config/seo.php               fixed pages: route, title, description, picture
+config/schema.php            the schema maker's block types and their fields
+config/copy.php              every text of the fixed pages, with its original
+config/studio.php            lists on the pages: layers, tiles, services, covers
 
 resources/views/
-  layouts/app.blade.php      page shell: head, header, footer, tracking
-  partials/                  header, footer, seo, tracking, reel, work-video, stages
-  pages/                     home, work, services, about, contact, blog, products, page
+  layouts/app.blade.php      page shell: head, header, closing scene, footer
+  partials/                  header, footer, closing, layers (the object), blueprint,
+                               rows, questions, reading, tracking-*
+  pages/                     home, services, about, contact, blog, products, work, page
   pages/products/custom/     a product's own designed page, named after its slug
   admin/                     one folder per resource; layout.blade.php has the sidebar nav
 
 resources/css/site.css       the whole public site's CSS
-resources/js/site.js         every page: menu, videos, reels
-resources/js/home.js         home page: text over the lane, six layers
-resources/js/lane.js         the 3D lane (three.js), downloaded after the page is on screen
+resources/js/core.js         shared helpers: scroll progress, reduced motion
+resources/js/site.js         every page: menu, closing scene, video buttons
+resources/js/home.js         home page, one file per section in resources/js/home/
+resources/js/*.js            services, solaros, about, journal, read, contact: one page each
 
 public/build/                built by Vite and committed, the server needs no Node
-public/site/                 the design's files: 3D shops, videos, pictures
+public/block/                the design's pictures and the Geist font; share/ = link previews
+public/site/                 logo mark, and screens and videos of the Work projects
 public/assets/css/admin*.css the admin UI, separate from the public site
+public/assets/js/admin-*.js  SEO editor and SEO check
 
-config/lane.php              which 3D shops exist, their shutters, the clock
-config/studio.php            services layers, stages, SolarOS page lists
-config/site.php              settings defaults + the fields on /admin/settings and /admin/seo
-
-app/Support/Lane.php         the JSON the 3D lane reads
+app/Support/Seo.php          everything in <head> for one page
+app/Support/SeoPages.php     every page that exists (admin list, sitemap, llms.txt)
+app/Support/Schema.php       structured data
+app/Support/Article.php      heading anchors and contents list of a long text
 app/Support/Menu.php         the main menu
 
 database/migrations/           see git log for exact order; roughly: leads,
@@ -94,7 +100,8 @@ tests/Unit/TotpTest.php         TOTP verified against official RFC 6238 vectors
 tests/Feature/                  BlogTest, ContentTest, HomepageContentTest,
                                MediaLibraryTest, UserRolesTest,
                                RedirectsAndIntegrationsTest, RecaptchaTest,
-                               TwoFactorAuthTest, ProductsTest, WorkTest; run
+                               TwoFactorAuthTest, ProductsTest, WorkTest,
+                               QuotesReportTest, SeoTest; run
                                against in-memory SQLite, never touch `dbvoid`
 ```
 
@@ -107,7 +114,7 @@ tests/Feature/                  BlogTest, ContentTest, HomepageContentTest,
    - `guest` middleware: login, the 2FA challenge (`/admin/2fa`)
    - `auth` middleware: everything else, further split —
      - plain `auth`: leads, blog, categories, pages, homepage content
-       (testimonials/faqs/feature-cards/tech-badges/stats), media library,
+       (testimonials/faqs), media library,
        security (2FA self-service) — anything an **editor** can touch
      - `auth` + `admin.only`: settings, SEO, users, redirects — anything
        that can break the whole site or grant further access
@@ -125,25 +132,19 @@ edit URL mid-request. Public routes bind by **slug** (`{post:slug}` etc.) for
 clean URLs. Mixing these up was a real bug caught during testing — see
 `memory.md`.
 
-## The lane (home page)
+## The design
 
-- `SiteController::home` prints `Lane::data()` as JSON: our own shop, every
-  published Work that has a `shop`, then the empty shop. Order is `sort_order`.
-- First paint is a still picture (`public/site/img/lane.webp`, `lane-phone.webp`)
-  with the real text over it. After `load`, `home.js` imports `lane.js`, which
-  takes the picture's place. No WebGL, data saver or an error: the picture and
-  normal links stay (`#lane.flat`).
-- Shops are Blender models with light baked into textures (day and night), so
-  nothing is lit in the browser. `.bin` = meshopt GLB, gzipped. Small textures
-  come first, sharp ones after on big screens, night ones only towards evening.
-- **The painted sign is part of the model.** Renaming a project does not rename
-  its shop. A new shop needs a new model plus an entry in `config/lane.php`.
-- **Upright phones walk sideways.** `#slides` is a scroll-snap row over the 3D,
-  one slide per shop (hero, projects, empty shop), and `home.js` moves the camera
-  with its `scrollLeft`. `measure()` tells `lane.js` how much screen the title
-  and panels take (`api.phone`), so the shop always fits between them. The six
-  layers are swipe cards there too. Wider screens still walk by scrolling.
-- `'wasm-unsafe-eval'` in the CSP is for the model decoder.
+- The object is six pictures (`public/block/l_*.webp`) on top of each other. The
+  numbers that place them are in `resources/js/home/geo.js`; `partials/blueprint`
+  is the same object as lines.
+- Scroll scenes are tall sections with a sticky stage. With "reduce motion" on,
+  they jump instead of moving.
+- Parts picked on Services travel to the contact form as `?parts=web,app` and are
+  added to the lead's text.
+- A guide without its own photo uses a rendered cover (`posts.cover`, list in
+  `config/studio.php`).
+- Work is off (`show_work`): `/work` sends visitors to the contact form with "See
+  your work" chosen, because visitors who saw samples asked for the same thing.
 
 ## Content model
 
@@ -162,11 +163,8 @@ clean URLs. Mixing these up was a real bug caught during testing — see
   response through `defer()`. `LeadThanks` never repeats what the visitor
   typed, so the form can't be used to send someone else's words.
 - **Website text** (`App\Support\Copy`, `$copy` in every view): originals and
-  field list in `config/copy.php`, edits in `settings` under `copy_*`. Only
+  field list in `config/copy.php`, edits in `settings` under `text_*`. Only
   text that differs from the original is stored.
-- **Shutters** (`Lane::shutter($shop)`): originals in `config/lane.php`, edits as
-  JSON in `settings` under `shutter_{shop}`. Order is `works.sort_order`. The
-  still picture under the 3D always shows the original first shutter.
 - **Drafts**: a public `show` action guards with `Draft::visible($published)`,
   never a bare `abort_unless`. The layout adds the bar and `noindex`.
 - **Quote**: `items` is JSON, totals are worked out in the model. The PDF is
@@ -186,15 +184,11 @@ clean URLs. Mixing these up was a real bug caught during testing — see
 - **Page**: generic admin-authored page. `is_locked` pages (privacy policy,
   terms) can be edited but not deleted, and their slug input is disabled in
   the form — see the disabled-input gotcha in `memory.md`.
-- **Testimonial / Faq / TechBadge / Stat**: simple sortable content blocks
-  (`is_active`, `sort_order`), passed in by `SiteController`. They render nothing (not an empty state,
-  just nothing) when there's no active content — see
-  `test_sections_render_nothing_when_empty_rather_than_erroring`.
-- **FeatureCard**: one table, `group` column (`services` | `about_values`)
-  distinguishes the Services page "What We Build" cards from the About page
-  "How We Work" cards — same shape, one admin screen with a group tab instead
-  of two near-identical CRUD screens. Services cards show under "We also do",
-  below the six layers from `config/studio.php`.
+- **Testimonial / Faq**: simple sortable content blocks (`is_active`,
+  `sort_order`). Testimonials show on the home page, FAQs on Contact; nothing is
+  shown when there is none. `FeatureCard`, `TechBadge` and `Stat` keep their
+  tables (old migrations and a seeder use them) but have no page and no admin
+  screen: the design has no place for them.
 - **Media**: standalone upload library (`/admin/media`) — files aren't tied
   to a specific post/page, just uploaded and referenced by copying the URL.
   No picker integration into other image fields yet (each still has its own
@@ -206,13 +200,14 @@ clean URLs. Mixing these up was a real bug caught during testing — see
 - **Setting**: flat key-value store, `Setting::all_settings()` cached
   forever, busted on any write. Exposed everywhere as `$site` via
   `SiteConfig` (bound in `AppServiceProvider`). Field list lives in
-  `config/site.php` under `groups` (includes an `integrations` group — GA ID,
-  Meta Pixel ID, reCAPTCHA keys, custom head/body code) — add a key there and
-  it appears on `/admin/settings` automatically, no controller change needed.
-- **SeoMeta**: per-fixed-page meta override, keyed by a string (`home`,
-  `services`, `blog.index`, …) registered in `config/site.seo_pages`. Blog
-  posts and `Page` rows carry their own `meta_title`/`meta_description`
-  columns instead.
+  `config/site.php` under `groups` — add a key there and
+  it appears on its screen automatically, no controller change needed.
+- **SeoMeta**: one row per page that has SEO settings of its own. Keys are `home`,
+  `services`, ... (config/seo.php) and `post:5`, `page:2`, `product:1`,
+  `category:3`, `work:4` (trait `HasSeo`). Title and description of written pages
+  stay on their own record; everything else is on the row.
+- **MissingUrl**: addresses that gave a 404 (`bootstrap/app.php`), at most 300,
+  without the usual scanner noise.
 - **User**: `role` (`admin` | `editor`, see `User::ROLES`). Admins reach
   everything; editors are blocked (403, via `EnsureAdmin` middleware) from
   Settings, SEO, Users, and Redirects, and those links are hidden from their
@@ -221,37 +216,35 @@ clean URLs. Mixing these up was a real bug caught during testing — see
 
 ## SEO
 
-Everything routes through `resources/views/partials/seo.blade.php`, included
-once in the layout `<head>`. Controllers pass a `$seo` array (`key`, `title`,
-`description`, `image`, `type`, `published_time`, …); the partial merges in
-`SeoMeta::overridesFor($seo['key'])` (admin edits always win), falls back to
-`$site->site_description` / the site name, and emits title, canonical, OG,
-Twitter card, and JSON-LD.
+A controller passes `$seo` (`Seo::page('services')` for fixed pages, or `key`,
+`title`, `description`, `jsonld`, ...). The layout calls `Seo::for($seo)`, which
+puts what the admin set on top and prints title, description, canonical, robots,
+Open Graph, JSON-LD and the trackers.
 
-To make a new fixed page's meta admin-editable: add an entry to
-`config/site.seo_pages`, pass `'key' => '...'` in that controller's `$seo`
-array. Nothing else needed.
+- **New fixed page**: add it to `config/seo.php`. It is then in the admin, the
+  sitemap and llms.txt.
+- **Structured data**: business, website and breadcrumbs on every page, plus what
+  the controller passes. Blocks from the schema maker and pasted JSON-LD come after
+  that. Always print it through `json_encode`: Blade reads `@context` in a template
+  as a directive.
+- **Tag Manager**: `gtm_id` for the site, and per page `gtm_mode` = site, also,
+  only or none. With `tracking_wait` on, nothing loads before Accept, except when
+  the address has `gtm_debug` (Google's Tag Assistant).
+- **Addresses**: renaming a post, page, topic, product or project makes a redirect
+  by itself. `/robots.txt` is a route, so `public/robots.txt` must not exist.
+- FAQ markup is still printed, but Google stopped showing FAQ results in May 2026.
 
-## Integrations (Settings > Integrations)
+## Integrations
 
-All optional, all off until an admin fills in the relevant field:
+All optional, all off until an admin fills in the field.
 
-- **Google Analytics** (`google_analytics_id`) / **Meta Pixel**
-  (`meta_pixel_id`): rendered by `partials/tracking-head.blade.php`, included
-  once in the public layout only (never in `/admin`).
-- **reCAPTCHA v2** (`recaptcha_site_key` / `recaptcha_secret_key`): once both
-  are set, the contact form renders the checkbox widget and
-  `ContactController::store` requires + verifies `g-recaptcha-response` via
-  `App\Rules\Recaptcha` (calls Google's siteverify API — mocked in tests with
-  `Http::fake()`, see `RecaptchaTest`).
-- **Custom head/body code** (`custom_head_code` / `custom_body_code`): raw
-  HTML/JS, rendered unescaped. Same trust model as blog/page content — only
-  an authenticated admin can set it.
-
-`app/Http/Middleware/SecurityHeaders.php`'s CSP unconditionally allowlists
-Google Tag Manager/Analytics, Meta Pixel, and Google reCAPTCHA domains (script-
-src, connect-src, frame-src, img-src) so these work the instant they're
-configured — the middleware doesn't need to know whether they're actually on.
+- **Tracking** (SEO, Tracking): Tag Manager, Analytics, Meta Pixel and code for
+  every page. IDs are format-checked in `Seo`; pasted code is printed as it is.
+- **reCAPTCHA v2** (Settings): once both keys are set, the contact form shows the
+  checkbox and the `Recaptcha` rule checks it (mocked in `RecaptchaTest`).
+- The CSP (`SecurityHeaders`) allows Google, Meta and reCAPTCHA by name. On a page
+  with Tag Manager or pasted code it allows any https address and `unsafe-eval`,
+  because nobody can list in advance what a tag loads. The admin never opens up.
 
 ## Two-factor auth
 
@@ -288,7 +281,7 @@ their own login, independent of admin/editor permissions.
 `app/Http/Middleware/SecurityHeaders.php`, registered globally in
 `bootstrap/app.php`, on every response (public and admin): `X-Frame-Options`,
 `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, a CSP
-(`'unsafe-inline'` allowed for script/style — project colours are inline
+(`'unsafe-inline'` allowed for script/style — the pages use inline
 styles and there are a few inline `<script>` blocks; a
 nonce-based strict CSP would need those extracted first), and
 `Strict-Transport-Security` sent only once `$request->secure()` is true.
@@ -341,11 +334,6 @@ php artisan test
 - No rich WYSIWYG editor — `admin/partials/editor.blade.php` is a plain
   textarea with a toolbar that wraps the selection in HTML tags. Dependency-
   free on purpose.
-- No image resizing/optimization on upload; no picker integration between
-  the Media library and other image fields (each still uploads directly).
-- No RSS feed for the blog.
-- Contact form has no outbound email sending yet (`MAIL_MAILER=log` by
-  default) — submissions land in `leads` and the admin dashboard, but no
-  notification email fires. `Redirect`-level tracking for renamed blog post
-  slugs doesn't exist either — the redirect manager only covers the generic
-  page catch-all, not `/blog/{slug}`.
+- No picker between the Media library and other image fields (each still uploads
+  directly).
+- Quotation PDFs keep their own look.

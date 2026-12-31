@@ -20,6 +20,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(SiteConfig::class);
+        $this->app->singleton(Copy::class);
     }
 
     /**
@@ -46,7 +47,7 @@ class AppServiceProvider extends ServiceProvider
         View::share('site', $this->app->make(SiteConfig::class));
 
         // The pages' own words, edited at /admin/text.
-        View::share('copy', new Copy);
+        View::share('copy', $this->app->make(Copy::class));
 
         // Footer policy links. Cached and busted by the Page model on write, so
         // rendering the footer costs no query.

@@ -73,6 +73,7 @@
             <textarea id="meta_description" name="meta_description" rows="3"
                       placeholder="Defaults to the first 155 characters">{{ old('meta_description', $page->meta_description) }}</textarea>
           </div>
+          @if ($page->exists && auth()->user()->isAdmin())<p class="adm-help"><a href="{{ route('admin.seo.edit', $page->seoKey()) }}" class="adm-link">Sharing, Tag Manager and schema</a></p>@endif
         </div>
       </aside>
     </div>

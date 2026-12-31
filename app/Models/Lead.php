@@ -9,10 +9,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Lead extends Model
 {
     public const STATUS_NEW = 'new';
+
     public const STATUS_CONTACTED = 'contacted';
+
     public const STATUS_QUOTED = 'quoted';
+
     public const STATUS_WON = 'won';
+
     public const STATUS_LOST = 'lost';
+
     public const STATUS_ARCHIVED = 'archived';
 
     /** Stages in the order a lead moves through them, with their names in the admin. */
@@ -32,15 +37,15 @@ class Lead extends Model
      * The budget bands offered on the public contact form, in INR. Single
      * source of truth: the form renders these and the controller validates
      * against them, so a tampered or mis-encoded hidden input fails
-     * validation cleanly instead of reaching the database. Leads saved
-     * before the switch from USD keep their original text.
+     * validation cleanly instead of reaching the database. Older leads keep
+     * the wording they were saved with.
      */
     public const BUDGETS = [
-        'Under ₹2 lakh',
-        '₹2 – 5 lakh',
-        '₹5 – 15 lakh',
-        '₹15 lakh+',
         'Not sure yet',
+        'Under ₹2 lakh',
+        '₹2 to 5 lakh',
+        '₹5 to 15 lakh',
+        '₹15 lakh and above',
     ];
 
     /** "What are you building?" on the contact form. */
@@ -51,6 +56,7 @@ class Lead extends Model
         'Automation or AI',
         'Marketing and SEO',
         'SolarOS demo',
+        'See your work',
     ];
 
     protected $fillable = [
@@ -136,7 +142,12 @@ class Lead extends Model
             return null;
         }
 
-        $about = $this->kind ? ' about '.($this->kind === 'SolarOS demo' ? 'a SolarOS demo' : 'your project') : '';
+        $about = match ($this->kind) {
+            null => '',
+            'SolarOS demo' => ' about a SolarOS demo',
+            'See your work' => ' to see our work',
+            default => ' about your project',
+        };
 
         return 'https://wa.me/'.$digits.'?text='.rawurlencode("Hello {$this->name}, this is Voidlayer. You wrote to us{$about}. When is a good time to talk?");
     }

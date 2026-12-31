@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\SecurityHeaders;
+use App\Models\MissingUrl;
 use App\Models\Redirect;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -36,11 +37,13 @@ return Application::configure(basePath: dirname(__DIR__))
                 $redirect = Redirect::where('from_path', Redirect::normalize('/'.ltrim($request->path(), '/')))
                     ->where('is_active', true)
                     ->first();
-            } catch (\Throwable) {
+            } catch (Throwable) {
                 return null; // DB down: fall through to the normal 404 page.
             }
 
             if (! $redirect) {
+                rescue(fn () => MissingUrl::record($request), report: false);
+
                 return null;
             }
 
@@ -76,7 +79,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
             return redirect()->route('contact')
                 ->withInput($request->except(['_token', 'website', 'g-recaptcha-response']))
-                ->with('contact_error', 'Your session timed out, so the message wasn’t sent. Everything you typed is still here — please press “Send message” again.')
+                ->with('contact_error', 'Your session timed out, so the message wasn’t sent. Everything you typed is still here. Please press “Send my message” again.')
                 ->withFragment('contact-form');
         });
     })->create();

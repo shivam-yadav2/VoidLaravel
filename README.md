@@ -1,6 +1,6 @@
 # Void Layer — Laravel site
 
-The Voidlayer studio site: a 3D market lane where every shop is a project,
+The Voidlayer studio site: clean product pages around one object,
 with a full content-managed backend: lead capture, portfolio, a blog, admin-editable policy pages, a
 dynamic homepage/about/services CMS, role-based admin accounts, a media
 library, marketing integrations, redirects, and optional two-factor auth —
@@ -78,9 +78,7 @@ From `/admin` you can manage:
   from. Daily totals only; staff and bots are left out.
 - **Website text** — the words on the fixed pages (headline, six layers, the
   steps, About, SolarOS). An emptied field goes back to its original text.
-- **Work** — the portfolio: the shops on the home page lane and the pages at
-  `/work`. Text, colours, lettering, live link, screens, reels. The "Lane order
-  and shutters" tab sets the order by dragging, and what each shutter says.
+- **Work**: the portfolio at `/work`, switched off until Settings, Pages turns it on.
 - **Drafts** — "Preview draft" on posts, projects, products and pages opens the
   real page for signed-in staff only.
 - **Blog** — posts with a featured image, category, draft/published status,
@@ -90,9 +88,7 @@ From `/admin` you can manage:
 - **Pages** — generic content pages. Privacy Policy and Terms & Conditions
   ship pre-seeded and *locked*: editable, not deletable, slug fixed. Add
   more pages freely.
-- **Testimonials / FAQs / Feature cards / Tech badges / Stats** — the
-  homepage, About, and Services content blocks that used to be hardcoded
-  (including fake placeholder testimonial names) are now fully admin-managed.
+- **Testimonials / FAQs**: shown on the home page and on Contact.
 - **Media library** — standalone image uploads; copy a URL to use anywhere.
   Pictures uploaded anywhere in the admin are shrunk and saved as WebP.
 - **Team** *(admin only)* — add/edit/remove accounts, each `admin` or
@@ -101,42 +97,17 @@ From `/admin` you can manage:
 - **Security** *(every account)* — optional TOTP two-factor auth (Google
   Authenticator, Authy, 1Password, …), self-service per account, with
   one-time recovery codes.
-- **SEO** *(admin only)* — per-page meta title/description/social
-  image/noindex for the fixed pages. Blog posts and content pages carry
-  their own meta fields on their own edit screens.
-- **Settings** *(admin only)* — contact details, social links, footer copy, lead
-  emails (where alerts go, the automatic reply, a test button),
-  and Integrations (Google Analytics, Meta Pixel, reCAPTCHA v2, custom
-  head/body code) — all optional, off until filled in.
-- **Redirects** *(admin only)* — 301/302 redirects for old URLs, with a hit
-  counter. Only fires for URLs that don't match a real page or route.
+- **SEO** *(admin only)*: for every page its title, description, Google preview,
+  sharing picture, Tag Manager container, own code, structured data (schema
+  maker), canonical and noindex. For the site: tracking, business details,
+  Search Console tags, robots.txt, redirects, missing pages and a check that
+  reads every page and link.
+- **Settings** *(admin only)*: contact details, social links, lead emails,
+  quotations, reCAPTCHA.
 
 ## Structure
 
-```
-resources/views/
-  layouts/app.blade.php      page shell: head, header, footer, tracking
-  partials/                  header, footer, seo, tracking, reel, work-video, stages
-  pages/                     home, work, services, about, contact, blog, products, page
-  pages/products/custom/     a product's own designed page, named after its slug
-  admin/                     one folder per resource; layout.blade.php has the sidebar nav
-
-resources/css/site.css       the whole public site's CSS
-resources/js/site.js         every page: menu, videos, reels
-resources/js/home.js         home page: text over the lane, six layers
-resources/js/lane.js         the 3D lane (three.js), downloaded after the page is on screen
-
-public/build/                built by Vite and committed, the server needs no Node
-public/site/                 the design's files: 3D shops, videos, pictures
-public/assets/css/admin*.css the admin UI, separate from the public site
-
-config/lane.php              which 3D shops exist, their shutters, the clock
-config/studio.php            services layers, stages, SolarOS page lists
-config/site.php              settings defaults + the fields on /admin/settings and /admin/seo
-
-app/Support/Lane.php         the JSON the 3D lane reads
-app/Support/Menu.php         the main menu
-```
+The map of files is in [`context.md`](context.md).
 
 Routes are in `routes/web.php`. Public write endpoint: `POST /contact`. The
 catch-all `GET /{page}` for admin-managed pages (which also checks the

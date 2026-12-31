@@ -16,22 +16,24 @@
         <div class="adm-empty"><p>No categories yet.</p></div>
       @else
         <div class="adm-table-wrap">
-          <table class="adm-table">
-            <thead><tr><th>Name</th><th>Slug</th><th>Posts</th><th></th></tr></thead>
+          <table class="adm-table adm-table--stack">
+            <thead><tr><th>Name, short name and description</th><th>Slug</th><th>Posts</th><th></th></tr></thead>
             <tbody>
               @foreach ($categories as $category)
                 <tr>
-                  <td>
-                    <form method="POST" action="{{ route('admin.categories.update', $category) }}" class="adm-inline-form">
+                  <td class="is-wide">
+                    <form method="POST" action="{{ route('admin.categories.update', $category) }}" class="adm-inline-form adm-inline-form--wide">
                       @csrf
                       @method('PUT')
-                      <input type="text" name="name" value="{{ $category->name }}" required />
+                      <input type="text" name="name" value="{{ $category->name }}" aria-label="Name" required />
+                      <input type="text" name="short_name" value="{{ $category->short_name }}" maxlength="40" placeholder="Short name" aria-label="Short name of {{ $category->name }}" class="is-short" />
+                      <input type="text" name="description" value="{{ $category->description }}" maxlength="500" placeholder="Description, for Google" aria-label="Description of {{ $category->name }}" class="is-long" />
                       <input type="hidden" name="slug" value="{{ $category->slug }}" />
                       <button type="submit" class="adm-btn adm-btn--sm">Save</button>
                     </form>
                   </td>
                   <td class="adm-muted adm-small">{{ $category->slug }}</td>
-                  <td>{{ $category->posts_count }}</td>
+                  <td data-label="Posts:">{{ $category->posts_count }}</td>
                   <td class="adm-right">
                     <form method="POST" action="{{ route('admin.categories.destroy', $category) }}"
                           onsubmit="return confirm('Delete this category?');">
@@ -56,6 +58,11 @@
           <div class="adm-field">
             <label for="name">Name</label>
             <input id="name" name="name" type="text" value="{{ old('name') }}" required />
+          </div>
+          <div class="adm-field">
+            <label for="short_name">Short name</label>
+            <input id="short_name" name="short_name" type="text" maxlength="40" value="{{ old('short_name') }}" />
+            <span class="adm-help">One word for the button on the Journal page.</span>
           </div>
           <div class="adm-field">
             <label for="slug">Slug</label>

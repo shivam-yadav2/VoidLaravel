@@ -30,6 +30,18 @@
             <input id="title" name="title" type="text" value="{{ old('title', $post->title) }}" required />
           </div>
 
+          <div class="adm-grid-2">
+            <div class="adm-field">
+              <label for="short_title">Short title</label>
+              <input id="short_title" name="short_title" type="text" maxlength="120" value="{{ old('short_title', $post->short_title) }}" placeholder="Gym management systems" />
+              <span class="adm-help">The big heading on the page and on cards. Google still gets the full title. Leave blank to use the title.</span>
+            </div>
+            <div class="adm-field">
+              <label for="standfirst">Line under the heading</label>
+              <input id="standfirst" name="standfirst" type="text" maxlength="255" value="{{ old('standfirst', $post->standfirst) }}" />
+            </div>
+          </div>
+
           <div class="adm-field">
             <label for="slug">URL slug</label>
             <input id="slug" name="slug" type="text" value="{{ old('slug', $post->slug) }}"
@@ -40,7 +52,7 @@
           <div class="adm-field">
             <label for="excerpt">Excerpt</label>
             <textarea id="excerpt" name="excerpt" rows="2" maxlength="500"
-                      placeholder="Short summary shown on the blog listing and in search results">{{ old('excerpt', $post->excerpt) }}</textarea>
+                      placeholder="One sentence for the card in the Journal">{{ old('excerpt', $post->excerpt) }}</textarea>
           </div>
 
           <div class="adm-field">
@@ -97,7 +109,13 @@
         </div>
 
         <div class="adm-card">
-          <h2 class="adm-label">Featured image</h2>
+          <h2 class="adm-label">Cover</h2>
+          <div class="adm-covers">
+            @foreach (['' => ['label' => 'Automatic', 'file' => null]] + config('studio.covers') as $key => $cover)
+              <label><input type="radio" name="cover" value="{{ $key }}" @checked((string) old('cover', $post->cover) === (string) $key) />@if ($cover['file'])<img src="{{ asset("block/{$cover['file']}.webp") }}" alt="" loading="lazy" />@else<i></i>@endif<span>{{ $cover['label'] }}</span></label>
+            @endforeach
+          </div>
+          <h2 class="adm-label">Or your own picture</h2>
           @if ($post->imageUrl())
             <div class="adm-image-preview">
               <img src="{{ $post->imageUrl() }}" alt="Current featured image" />
@@ -109,7 +127,7 @@
           @endif
           <div class="adm-field">
             <input id="featured_image" name="featured_image" type="file" accept="image/*" />
-            <span class="adm-help">Recommended 1200×630px. Max {{ \App\Support\UploadLimit::human(\App\Support\UploadLimit::fileKb(\App\Support\ImageUpload::MAX_KB)) }}. Pictures are shrunk to WebP for you.</span>
+            <span class="adm-help">4:3, like 1600×1200px. Max {{ \App\Support\UploadLimit::human(\App\Support\UploadLimit::fileKb(\App\Support\ImageUpload::MAX_KB)) }}. Pictures are shrunk to WebP for you.</span>
           </div>
           <div class="adm-field">
             <label for="featured_image_alt">Image alt text</label>
@@ -131,6 +149,7 @@
             <textarea id="meta_description" name="meta_description" rows="3"
                       placeholder="Defaults to the excerpt">{{ old('meta_description', $post->meta_description) }}</textarea>
           </div>
+          @if ($post->exists && auth()->user()->isAdmin())<p class="adm-help"><a href="{{ route('admin.seo.edit', $post->seoKey()) }}" class="adm-link">Sharing, Tag Manager and schema</a></p>@endif
         </div>
       </aside>
     </div>

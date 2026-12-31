@@ -6,6 +6,7 @@ use App\Mail\LeadThanks;
 use App\Mail\NewLeadReceived;
 use App\Models\Lead;
 use App\Rules\Recaptcha;
+use App\Support\Copy;
 use App\Support\SiteConfig;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,7 +21,7 @@ class ContactController extends Controller
     /**
      * Store an inbound enquiry from the public contact form.
      */
-    public function store(Request $request, SiteConfig $site): RedirectResponse
+    public function store(Request $request, SiteConfig $site, Copy $copy): RedirectResponse
     {
         $rules = [
             'name' => ['required', 'string', 'max:120'],
@@ -30,6 +31,8 @@ class ContactController extends Controller
             'company' => ['nullable', 'string', 'max:150'],
             'budget' => ['nullable', Rule::in(Lead::BUDGETS)],
             'brief' => ['required', 'string', 'max:5000'],
+            // Keys of the parts picked on the Services page.
+            'parts' => ['nullable', 'string', 'max:100'],
             // Honeypot: bots fill every field, humans never see this one.
             'website' => ['prohibited'],
         ];
@@ -37,11 +40,15 @@ class ContactController extends Controller
         // Only required when an admin has actually configured reCAPTCHA at
         // Settings > Integrations — otherwise the form has no widget to fill in.
         if ($site->recaptcha_site_key && $site->recaptcha_secret_key) {
-            $rules['g-recaptcha-response'] = ['required', new Recaptcha()];
+            $rules['g-recaptcha-response'] = ['required', new Recaptcha];
         }
 
         $validated = $request->validate($rules, ['phone.regex' => 'Please check the phone number.']);
-        unset($validated['g-recaptcha-response']);
+        $parts = array_intersect_key(array_column($copy->list('services'), 'title', 'key'), array_flip(explode(',', $validated['parts'] ?? '')));
+        if ($parts) {
+            $validated['brief'] .= "\n\nPicked on the Services page: ".implode(', ', $parts).'.';
+        }
+        unset($validated['g-recaptcha-response'], $validated['parts']);
 
         $lead = Lead::create([
             ...$validated,
@@ -59,8 +66,7 @@ class ContactController extends Controller
 
         return redirect()
             ->route('contact')
-            ->with('contact_success', 'Thanks, your message is in. We reply within one business day.')
-            ->withFragment('contact-form');
+            ->with('contact_success', $lead->kind ?: 'Enquiry');
     }
 
     private function notifyTeam(Lead $lead, SiteConfig $site): void

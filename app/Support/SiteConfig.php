@@ -23,31 +23,37 @@ class SiteConfig
         return $this->get($key);
     }
 
+    /** What follows a page's own title in search results, e.g. " | Void Layer". */
+    public function titleEnding(): string
+    {
+        return ' '.trim((string) $this->get('title_ending'));
+    }
+
     public function has(string $key): bool
     {
         return filled($this->get($key));
     }
 
     /**
-     * Social links that are actually configured, ready to loop in the footer.
+     * Social links that are actually configured.
      *
-     * @return array<string, string>  fontawesome icon class => url
+     * @return array<string, string> name => url
      */
     public function socialLinks(): array
     {
         $map = [
-            'social_instagram' => 'fa-brands fa-instagram',
-            'social_linkedin' => 'fa-brands fa-linkedin-in',
-            'social_whatsapp' => 'fa-brands fa-whatsapp',
-            'social_facebook' => 'fa-brands fa-facebook-f',
-            'social_twitter' => 'fa-brands fa-x-twitter',
+            'social_instagram' => 'Instagram',
+            'social_linkedin' => 'LinkedIn',
+            'social_facebook' => 'Facebook',
+            'social_twitter' => 'X',
+            'social_whatsapp' => 'WhatsApp',
         ];
 
         $links = [];
 
-        foreach ($map as $key => $icon) {
+        foreach ($map as $key => $name) {
             if ($url = $this->get($key)) {
-                $links[$icon] = $url;
+                $links[$name] = $url;
             }
         }
 

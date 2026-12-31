@@ -1,26 +1,26 @@
 @extends('layouts.app')
 
+@push('head')
+  <link rel="preload" href="{{ asset('block/mark_c.webp') }}" as="image" fetchpriority="high" />
+@endpush
+
 @section('content')
-  <section class="head"><div class="in"><h1>{{ $copy->about_title }}</h1></div></section>
+  {{-- Three pictures of the mark, each lit from another side. The pointer mixes them (resources/js/about.js). --}}
+  <section class="mark" id="mark">
+    <img src="{{ asset('block/mark_c.webp') }}" alt="The Voidlayer mark, cut from one block of metal" />
+    <img src="{{ asset('block/mark_l.webp') }}" alt="" class="add" />
+    <img src="{{ asset('block/mark_r.webp') }}" alt="" class="add" />
+    <div class="in"><h1>{{ $copy->about_title }}</h1></div>
+  </section>
 
-  <section class="story"><div class="in two">
-    <p class="lead">{{ $copy->about_lead }}</p>
-    <div>
-      @foreach ($copy->lines('about_story') as $paragraph)<p>{{ $paragraph }}</p>@endforeach
-    </div>
-  </div></section>
+  <section class="say"><div class="in"><p id="why">{{ $copy->about_say }}</p></div></section>
 
-  @if ($values->isNotEmpty())
-    <section class="vals"><div class="in">
-      <h2>{{ $copy->about_values_title }}</h2>
-      <ul>@foreach ($values as $value)<li><h3>{{ $value->title }}</h3><p>{{ $value->description }}</p></li>@endforeach</ul>
-    </div></section>
-  @endif
-
-  {{-- Numbers from Admin → Stats. Hidden when there are none. --}}
-  @if ($stats->isNotEmpty())
-    <section class="nums"><div class="in">
-      <dl>@foreach ($stats as $stat)<div><dt>{{ $stat->label }}</dt><dd>{{ $stat->value }}</dd></div>@endforeach</dl>
-    </div></section>
-  @endif
+  <section class="pad">
+    <div class="in duo">@foreach ($copy->lines('about_story') as $paragraph)<p>{{ $paragraph }}</p>@endforeach</div>
+    <div class="in">@include('partials.rows', ['rows' => $copy->pairs('about_facts')])</div>
+  </section>
 @endsection
+
+@push('scripts')
+  @vite('resources/js/about.js')
+@endpush

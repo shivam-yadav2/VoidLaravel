@@ -12,13 +12,16 @@ use Illuminate\Support\Str;
  */
 class Copy
 {
-    private const PREFIX = 'copy_';
+    /** Edits of the design before this one were saved as copy_…; they stay in the database, unused. */
+    private const PREFIX = 'text_';
 
     /** Lists in config/studio.php whose texts are editable: path => [tab, heading, fields]. */
     private const LISTS = [
-        'layers' => ['services', 'Layer', ['title' => 'Name on this page', 'short' => 'Name on the home page', 'sign' => 'Part of the shop', 'text' => 'Text', 'points' => 'Points']],
+        'layers' => ['home', 'Layer', ['title' => 'Name', 'name' => 'Line in blue', 'text' => 'Text']],
+        'tiles' => ['home', 'Tile', ['title' => 'Name', 'text' => 'Text']],
         'stages' => ['home', 'Stage', ['title' => 'Name', 'text' => 'Text']],
         'deals' => ['home', 'Way to work', ['title' => 'Name', 'text' => 'Text', 'for' => 'Good for']],
+        'services' => ['services', 'Service', ['title' => 'Name', 'text' => 'Text', 'points' => 'Points']],
         'solaros.stages' => ['solaros', 'Step', ['title' => 'Name', 'points' => 'Points']],
     ];
 
@@ -104,7 +107,7 @@ class Copy
             $rows[self::PREFIX.$key] = $value === $field['default'] ? null : $value;
         }
 
-        Setting::setMany($rows, 'copy');
+        Setting::setMany($rows, 'text');
     }
 
     /** @return array<string, array> every field of every tab */

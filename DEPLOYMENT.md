@@ -6,24 +6,25 @@ review of the current code (2026-08-17). Check off as you go.
 
 ## 0. Moving the live site to the new design
 
-Take a database backup first. Nothing is deleted, but the update switches old
-content rows off.
+Take a database backup first. Nothing is deleted from the database: three tables
+get new columns (`seo_meta`, `posts`, `categories`), one table is new
+(`missing_urls`), and the five live guides get a short title and a cover.
 
 ```bash
 git pull
 composer install --no-dev --optimize-autoloader
-php artisan migrate --force          # works, leads, quotations, visit counts, old theme copy off
-php artisan db:seed --class=WorkSeeder --force
+php artisan migrate --force
 php artisan optimize:clear && php artisan config:cache && php artisan route:cache && php artisan view:cache
 ```
 
 - No Node on the server: `public/build` is part of the repository.
-- Edited FAQs, services and values stay as they are. Rows that still held the
-  old theme's text are switched off (not deleted) and replaced with the new copy.
-- Live services cards show under "We also do" on `/services`. Switch them off at
-  Admin → Feature cards if the six layers already cover them.
-- Add the live link of a project at Admin → Work to get its "Open the site" button.
-- `public/site` is about 41 MB, mostly video. Only what a visitor looks at is sent.
+- **Updating by zip (cPanel)**: delete `bootstrap/cache/routes-v7.php`,
+  `bootstrap/cache/config.php`, everything in `storage/framework/views` and
+  `storage/framework/cache/data`, and `public/robots.txt`. An old one of the first
+  two gives a 500 page; an old robots.txt hides the one from the admin.
+- FAQs, testimonials, guides, products and leads stay as they are.
+- Afterwards: Admin, SEO: Tracking (Tag Manager), Business details, Google and
+  robots. Then run SEO check, and give Search Console `/sitemap.xml`.
 
 ## 1. Environment (`.env`)
 

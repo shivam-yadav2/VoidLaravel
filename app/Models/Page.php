@@ -2,12 +2,17 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasSeo;
+use App\Support\Article;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
 class Page extends Model
 {
+    use HasSeo;
+
     protected $fillable = [
         'slug',
         'title',
@@ -26,6 +31,16 @@ class Page extends Model
         ];
     }
 
+    public function publicPath(): string
+    {
+        return '/'.$this->slug;
+    }
+
+    public function isLive(): bool
+    {
+        return $this->is_published;
+    }
+
     public function getRouteKeyName(): string
     {
         return 'slug';
@@ -42,7 +57,7 @@ class Page extends Model
      * Published pages linked from the site footer. Cached forever and busted
      * whenever a page is written, so the footer costs no query per render.
      */
-    public static function footerLinks(): \Illuminate\Support\Collection
+    public static function footerLinks(): Collection
     {
         return Cache::rememberForever(
             self::FOOTER_CACHE_KEY,
@@ -64,6 +79,6 @@ class Page extends Model
     public function metaDescription(): string
     {
         return $this->meta_description
-            ?: str(strip_tags((string) $this->content))->squish()->limit(155)->toString();
+            ?: Article::opening($this->content);
     }
 }

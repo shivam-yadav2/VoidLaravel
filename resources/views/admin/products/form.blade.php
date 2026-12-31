@@ -199,6 +199,7 @@
             <label for="meta_description">Meta description</label>
             <textarea id="meta_description" name="meta_description" rows="3" placeholder="Defaults to the card summary">{{ old('meta_description', $product->meta_description) }}</textarea>
           </div>
+          @if ($product->exists && auth()->user()->isAdmin())<p class="adm-help"><a href="{{ route('admin.seo.edit', $product->seoKey()) }}" class="adm-link">Sharing, Tag Manager and schema</a></p>@endif
         </div>
       </aside>
     </div>

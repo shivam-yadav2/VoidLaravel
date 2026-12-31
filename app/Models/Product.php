@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasSeo;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -9,11 +10,13 @@ use Illuminate\Support\Facades\Storage;
 
 /**
  * A product Void Layer built and runs itself (SaaS, app, tool). Shown as a
- * card grid; clicking a card opens a detail modal (gallery, video, features,
- * link). Everything here is admin-managed at /admin/products.
+ * page of its own; with only one on sale the menu goes straight to it.
+ * Everything here is admin-managed at /admin/products.
  */
 class Product extends Model
 {
+    use HasSeo;
+
     public const STATUSES = [
         'live' => 'Live',
         'beta' => 'Beta',
@@ -30,6 +33,16 @@ class Product extends Model
     protected function casts(): array
     {
         return ['is_published' => 'boolean', 'is_featured' => 'boolean'];
+    }
+
+    public function publicPath(): string
+    {
+        return '/products/'.$this->slug;
+    }
+
+    public function isLive(): bool
+    {
+        return $this->is_published;
     }
 
     public function getRouteKeyName(): string
@@ -124,7 +137,7 @@ class Product extends Model
 
     public function metaTitle(): string
     {
-        return $this->meta_title ?: $this->name.($this->tagline ? ' — '.$this->tagline : '');
+        return $this->meta_title ?: $this->name.($this->tagline ? ': '.$this->tagline : '');
     }
 
     public function metaDescription(): string

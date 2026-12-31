@@ -13,6 +13,7 @@
   @endphp
 
   <section class="adm-hero">
+    <div class="adm-hero__obj" aria-hidden="true"><img src="{{ asset('block/shadow.webp') }}" alt="" /><img src="{{ asset('block/l_body.webp') }}" alt="" /><img src="{{ asset('block/l_glass.webp') }}" alt="" /></div>
     <h1>{{ $greeting }}, {{ Str::before(auth()->user()->name, ' ') }}</h1>
     <p>{{ $todo ? implode(' and ', $todo).'.' : 'All leads are read and no calls are due.' }}</p>
     <div class="adm-head-actions">

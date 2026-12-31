@@ -7,6 +7,27 @@ so they don't get hit twice.
 
 ---
 
+## 2027-01-01: Second design, one object with six layers
+
+The market lane is gone (three.js, 3D shops, shutters, their admin screen).
+
+- Why: too heavy for many phones, and visitors asked for a copy of the sample
+  sites they saw. So no portfolio on the site, and Work is behind a switch.
+- Every page was compared with the approved design by section height at 1440 and
+  412 px. Check the same way after changing `site.css`.
+- **Style `header nav`, never bare `nav`.** The phone menu's `position: fixed` and
+  `visibility: hidden` otherwise hit every other `<nav>`, such as the Journal topics.
+- **A sticky item in a CSS grid is not kept inside its row.** The object on Contact
+  ran over the address list, so that list is its own section.
+- Edited texts of the old design are not reused: the prefix changed from `copy_` to
+  `text_`, because the same field now holds a different sentence.
+- `config('seo.pages.blog.index')` is null, the key has a dot in it. Read
+  `config('seo.pages')[$key]`.
+- Titles of the five live guides were left as they were. They are over 70
+  characters; the SEO check says so.
+
+---
+
 ## 2026-12-25 — Admin upgrades
 
 What each part does is in `context.md`. Why it is so:

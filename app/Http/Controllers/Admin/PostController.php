@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Post;
-use App\Models\Redirect;
 use App\Support\ImageUpload;
 use App\Support\Like;
 use Illuminate\Http\RedirectResponse;
@@ -78,8 +77,6 @@ class PostController extends Controller
     public function update(Request $request, Post $post): RedirectResponse
     {
         $data = $this->validated($request, $post);
-        $oldSlug = $post->slug;
-        $wasLive = $post->isLive();
 
         if ($request->boolean('remove_image') && $post->featured_image) {
             Storage::disk('public')->delete($post->featured_image);
@@ -94,12 +91,6 @@ class PostController extends Controller
         }
 
         $post->update($data);
-
-        // A live post's old URL may already be shared or indexed — keep it
-        // working by 301-ing it to the new one.
-        if ($wasLive && $post->slug !== $oldSlug) {
-            Redirect::forRename('/blog/'.$oldSlug, '/blog/'.$post->slug);
-        }
 
         return back()->with('admin_success', 'Post saved.');
     }
@@ -131,6 +122,9 @@ class PostController extends Controller
     {
         $data = $request->validate([
             'title' => ['required', 'string', 'max:200'],
+            'short_title' => ['nullable', 'string', 'max:120'],
+            'standfirst' => ['nullable', 'string', 'max:255'],
+            'cover' => ['nullable', Rule::in(array_keys(config('studio.covers')))],
             'slug' => [
                 'nullable', 'string', 'max:200', 'regex:/^[a-z0-9-]+$/',
                 Rule::unique('posts', 'slug')->ignore($post?->id),

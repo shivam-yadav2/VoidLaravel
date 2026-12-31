@@ -538,9 +538,11 @@ function comet(g, p, h, len, rgb, wide, loop) {
     });
 }
 
-// SolarOS: the sun moves over the panels, or follows the pointer
-{
-    const el = $('#solar');
+// SolarOS: the sun moves over the panels, or follows the pointer.
+// The tile is only there while the product is published.
+const solar = $('#solar');
+if (solar) {
+    const el = solar;
     let x = 0.8,
         y = 0.4,
         m = null;

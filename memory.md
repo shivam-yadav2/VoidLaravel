@@ -23,6 +23,9 @@ The market lane is gone (three.js, 3D shops, shutters, their admin screen).
   `text_`, because the same field now holds a different sentence.
 - `config('seo.pages.blog.index')` is null, the key has a dot in it. Read
   `config('seo.pages')[$key]`.
+- **Try pages with an empty database too.** With no published SolarOS its tile is
+  not on the home page, and one missing element stopped the whole home script
+  ("Never made twice" stayed blank). A script must check that optional parts exist.
 - Titles of the five live guides were left as they were. They are over 70
   characters; the SEO check says so.
 

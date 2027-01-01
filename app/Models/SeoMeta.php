@@ -10,7 +10,7 @@ class SeoMeta extends Model
 {
     protected $table = 'seo_meta';
 
-    public const CACHE_KEY = 'seo_meta.all';
+    public const CACHE_KEY = 'seo_meta.rows';
 
     /** Which Tag Manager containers load on a page. */
     public const GTM_MODES = [

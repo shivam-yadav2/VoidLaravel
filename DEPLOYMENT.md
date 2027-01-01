@@ -18,9 +18,9 @@ php artisan optimize:clear && php artisan config:cache && php artisan route:cach
 ```
 
 - No Node on the server: `public/build` is part of the repository.
-- **Updating by zip (cPanel)**: delete `bootstrap/cache/routes-v7.php`,
-  `bootstrap/cache/config.php`, everything in `storage/framework/views` and
-  `storage/framework/cache/data`, and `public/robots.txt`. An old one of the first
+- **Updating by zip (cPanel)**: run the SQL first (the old site keeps working),
+  then delete `bootstrap/cache/routes-v7.php`, `bootstrap/cache/config.php` and
+  `public/robots.txt`, then extract the zip over the site. An old one of the first
   two gives a 500 page; an old robots.txt hides the one from the admin.
 - FAQs, testimonials, guides, products and leads stay as they are.
 - Afterwards: Admin, SEO: Tracking (Tag Manager), Business details, Google and
